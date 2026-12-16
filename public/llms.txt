@@ -1,0 +1,65 @@
+# Portiva Logistics Consult
+
+> Accra, Ghana logistics and supply chain management firm handling freight forwarding, Tema Port and KIA customs clearance assistance, commercial warehousing, nationwide haulage, courier delivery, corporate vehicle fleet management, and landed-cost consulting.
+
+## Identity & Scope
+- **Legal / Brand Name:** Portiva Logistics Consult
+- **Headquarters:** Accra, Ghana
+- **Primary Gateways:** Tema Port (FCL & LCL sea freight) and Kotoka International Airport / KIA (air cargo & executive transfers)
+- **Operating Corridors:** Greater Accra, Tema, Kumasi, Takoradi, Tamale, all 16 regions of Ghana, and ECOWAS / AfCFTA export corridors
+- **International Trade Lanes:** China, United Kingdom, United States, Europe, UAE → Ghana (and outbound exports)
+- **Website:** https://www.portivalogistics.com
+- **Email:** info@portivalogistics.com
+- **Hours:** Monday – Friday 8:00 AM – 5:30 PM; Saturday 9:00 AM – 2:00 PM (scheduled port, KIA, and urgent dispatch support outside standard hours)
+
+## Five Core Services
+1. **Freight Forwarding, Shipping, Haulage & Courier Delivery** (`/services#freight`)
+   - Sea freight (20ft/40ft FCL and shared LCL/groupage) into Tema Port and air freight into KIA.
+   - Nationwide container, flatbed, and box-truck haulage from Tema and Accra to Kumasi, Takoradi, Tamale, Sunyani, Cape Coast, and Ho.
+   - Same-day and scheduled commercial courier dispatch across Greater Accra and Tema with signed waybills and photo proof of delivery.
+
+2. **Import/Export & Customs Clearance Assistance** (`/services#customs`)
+   - Pre-arrival verification of Commercial Invoices, Packing Lists, Bills of Lading, Air Waybills, and Certificates of Origin 7–10 days before vessel or flight ETA.
+   - HS code and ICUMS readiness checks to prevent valuation queries, demurrage, and port rent.
+   - Customs clearance arranged through appropriately licensed customs house agents in compliance with GRA Customs procedures.
+   - Export documentation assistance for ECOWAS, AfCFTA, and overseas buyers.
+
+3. **Warehousing, Inventory Management, Cargo Handling & Packaging** (`/services#warehousing`)
+   - Flexible short- and medium-term commercial storage in the Accra and Tema corridor without long-term warehouse leases.
+   - Receiving, bin tracking, cycle counts, container devanning, shrink-wrapping, labelling, and wooden export crating.
+   - Daily SME and e-commerce order fulfilment and nationwide dispatch.
+
+4. **Vehicle Fleet & Corporate Travel Management** (`/services#fleet`)
+   - Punctual flight-tracked KIA airport executive pickups and drop-offs.
+   - Accra business runs, multi-day upcountry project and NGO field transport (Kumasi, Takoradi, Tamale) with vetted drivers.
+   - Institutional fleet scheduling, driver oversight, maintenance tracking, and fuel-cost monitoring.
+
+5. **Logistics & Supply Chain Consulting** (`/services#consulting`)
+   - Pre-import landed-cost estimates (CIF, HS duty rates, statutory levies, local port charges, and haulage) before buyers pay overseas suppliers.
+   - Logistics spend reviews, SME dispatch workflows, and vendor vetting.
+
+## Pricing & Billing Model
+- Every Portiva quotation is **itemised in writing** before work starts.
+- GRA statutory customs duties and levies, shipping-line and port terminal charges, transport expenses, and Portiva's own service fee are always shown on separate lines.
+- Engagement options: Per-Shipment / On-Demand, Monthly SME Retainer, Corporate & Institutional Accounts, and Fixed-Scope Advisory.
+
+## Compliance & Operating Posture
+- Operates in compliance with Ghana's Office of the Registrar of Companies (ORC), Ghana Revenue Authority (GRA) tax and ICUMS customs protocols, and Ghana Shippers' Authority guidelines.
+- Where specialised regulatory licensing is required (such as customs house agency or specialised heavy haulage), Portiva works strictly through appropriately licensed and authorised partners while maintaining single-coordinator accountability to the client.
+
+## Key Ghana Trade Corridors
+- **Tema Port:** Primary sea gateway for 20ft/40ft FCL, LCL groupage, pre-arrival document audits, and empty container return scheduling.
+- **Kotoka International Airport (KIA):** Urgent air cargo release, spares/samples handling, and flight-tracked executive transfers.
+- **Accra Metro & Spintex:** Same-day commercial courier, flexible commercial storage bays, and daily e-commerce fulfilment.
+- **Kumasi:** Direct Tema-to-Kumasi container and wholesale stock haulage.
+- **Takoradi:** Industrial equipment haulage, crating, and Western Region project transport.
+- **Tamale:** Northern corridor long-haul cargo, NGO field vehicles, and cross-border guidance.
+
+## Practical Ghana Logistics Guides
+- [5 Document Mistakes That Cause Demurrage at Tema Port](https://www.portivalogistics.com/guides/tema-document-mistakes): Why consignee mismatches, vague invoice descriptions, weight errors, late sharing, and delayed telex release stall ICUMS clearing.
+- [Demurrage vs. Port Rent at Tema](https://www.portivalogistics.com/guides/demurrage-vs-port-rent): Clear distinction between shipping-line demurrage, terminal port rent, and empty-container detention.
+- [How to Estimate Your Real Landed Cost in Ghana](https://www.portivalogistics.com/guides/estimate-landed-cost-ghana): Step-by-step CIF, HS code duty/VAT/levy, local destination fee, and FX buffer checklist.
+
+## How to Request a Quote
+- Use the interactive Smart Quote Builder at https://www.portivalogistics.com/quote to generate a reference code (`PTV-Q-...`) and send a structured brief directly via WhatsApp Business or email.
+- Importers can also run the free Pre-Arrival Readiness Checker on the homepage before sharing draft invoices, packing lists, or Bills of Lading.
