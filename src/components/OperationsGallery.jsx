@@ -6,7 +6,6 @@ import { GALLERY_CATEGORIES, OPERATIONS_GALLERY } from '../data/content';
 
 export function OperationsGallery({ onQuoteService }) {
   const [category, setCategory] = useState('All');
-  const [showAll, setShowAll] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState(null);
   const closeBtnRef = useRef(null);
   const touchStartX = useRef(null);
@@ -16,7 +15,7 @@ export function OperationsGallery({ onQuoteService }) {
       ? OPERATIONS_GALLERY
       : OPERATIONS_GALLERY.filter((item) => item.category === category);
 
-  const visibleItems = category === 'All' && !showAll ? filtered.slice(0, 9) : filtered;
+  const visibleItems = filtered;
   const activePhoto = lightboxIdx !== null ? filtered[lightboxIdx] : null;
 
   useEffect(() => {
@@ -139,18 +138,6 @@ export function OperationsGallery({ onQuoteService }) {
           );
         })}
       </div>
-
-      {category === 'All' && filtered.length > 9 && (
-        <div className="ops-gallery-more">
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={() => setShowAll((v) => !v)}
-          >
-            {showAll ? 'Show Compact Editorial View' : `View All ${filtered.length} Field Photos`}
-          </button>
-        </div>
-      )}
 
       {/* Full-Viewport Portal Lightbox with Framer Motion & Touch Swipe */}
       {typeof document !== 'undefined' &&

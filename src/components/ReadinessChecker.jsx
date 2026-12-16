@@ -12,66 +12,35 @@ export function ReadinessChecker({ onBookCheck }) {
   const total = READINESS_CHECKS.length;
   const count = checked.length;
   const pct = Math.round((count / total) * 100);
-  const circumference = 2 * Math.PI * 46;
-  const dashOffset = circumference - (pct / 100) * circumference;
+  const missingItems = READINESS_CHECKS.filter((item) => !checked.includes(item.id));
 
-  let statusLabel = 'High Demurrage Risk';
-  let statusColor = '#dc2626';
+  let statusLabel = 'High Demurrage Exposure';
+  let statusClass = 'is-warn';
   let statusMsg =
-    'Key items are still open. Send draft papers to Portiva now so we fix gaps before port free days start.';
+    'Open items below commonly trigger ICUMS queries or shipping-line release delays once free days begin.';
 
-  if (pct >= 84) {
-    statusLabel = 'Ready for Clean ICUMS Filing';
-    statusColor = '#15803d';
+  if (count === total) {
+    statusLabel = 'Cleared for Pre-Arrival Filing';
+    statusClass = 'is-safe';
     statusMsg =
-      'Strong prep. Share your invoice, packing list, and BL/AWB so we verify HS codes and line up release.';
-  } else if (pct >= 50) {
-    statusLabel = 'Needs Pre-Arrival Review';
-    statusColor = '#d6861e';
+      'All six pre-arrival checks are in place. Share your draft papers 7–10 days before ETA so we lock HS codes and truck positioning.';
+  } else if (count >= 4) {
+    statusLabel = 'Nearly Ready — Review Open Items';
+    statusClass = 'is-mid';
     statusMsg =
-      'Halfway there. The unchecked items above are the top causes of Tema queries and port rent.';
+      'Most documents are lined up. Resolve the remaining items below before the Bill of Lading or Air Waybill is finalised.';
   }
 
   return (
     <div className="readiness-grid">
       <div className="readiness-checklist">
-        <div className="eyebrow">TEMA & KIA PRE-ARRIVAL TOOL</div>
+        <div className="eyebrow">TEMA &amp; KIA PRE-ARRIVAL CHECKLIST</div>
         <h2 className="section-h2" style={{ marginBottom: 8 }}>
-          Is your shipment ready for Tema Port or KIA?
+          Verify your shipping papers before vessel or flight arrival.
         </h2>
-        <p className="lead" style={{ marginBottom: 18 }}>
-          Tick what is ready to view your live clearance score — no email required.
+        <p className="lead" style={{ marginBottom: 20 }}>
+          Tick each item your supplier or finance team has confirmed to see remaining demurrage risks.
         </p>
-
-        {/* Live Mobile Score Strip — instant feedback above checkboxes on mobile */}
-        <div className="readiness-live-bar" aria-live="polite">
-          <div className="readiness-live-ring">
-            <svg viewBox="0 0 44 44" aria-hidden="true">
-              <circle cx="22" cy="22" r="18" fill="none" stroke="#e4dfd6" strokeWidth="4" />
-              <circle
-                cx="22"
-                cy="22"
-                r="18"
-                fill="none"
-                stroke={statusColor}
-                strokeWidth="4"
-                strokeLinecap="round"
-                strokeDasharray={2 * Math.PI * 18}
-                strokeDashoffset={2 * Math.PI * 18 - (pct / 100) * (2 * Math.PI * 18)}
-                transform="rotate(-90 22 22)"
-                style={{ transition: 'stroke-dashoffset 0.4s ease, stroke 0.3s ease' }}
-              />
-            </svg>
-            <span>{pct}%</span>
-          </div>
-          <div className="readiness-live-meta">
-            <strong style={{ color: statusColor }}>{statusLabel}</strong>
-            <span>{count} of {total} documents ready</span>
-          </div>
-          <button type="button" className="btn btn-primary btn-sm" onClick={onBookCheck}>
-            Pre-Check
-          </button>
-        </div>
 
         <div className="readiness-items">
           {READINESS_CHECKS.map((item) => {
@@ -97,50 +66,63 @@ export function ReadinessChecker({ onBookCheck }) {
         </div>
       </div>
 
-      {/* Live Readiness Score Gauge Card */}
-      <div className="readiness-score-card">
-        <div className="card-tag">LIVE CLEARANCE SCORE</div>
+      {/* Right Column: Architectural Dark Maritime Pre-Arrival Diagnostic Ledger */}
+      <aside className="estimator-ledger readiness-dossier" aria-live="polite">
+        <div className="ledger-top">
+          <span className="eyebrow" style={{ color: '#f3b559' }}>
+            PRE-ARRIVAL DIAGNOSTIC
+          </span>
+          <span className="ledger-gateway">
+            {count} of {total} Confirmed
+          </span>
+        </div>
 
-        <div className="gauge-wrap" role="img" aria-label={`Clearance readiness score ${pct} percent`}>
-          <svg viewBox="0 0 110 110" className="gauge-svg" aria-hidden="true">
-            <circle cx="55" cy="55" r="46" fill="none" stroke="#e4dfd6" strokeWidth="8" />
-            <circle
-              cx="55"
-              cy="55"
-              r="46"
-              fill="none"
-              stroke={statusColor}
-              strokeWidth="8"
-              strokeLinecap="round"
-              strokeDasharray={circumference}
-              strokeDashoffset={dashOffset}
-              transform="rotate(-90 55 55)"
-              style={{
-                transition: 'stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease',
-              }}
-            />
-          </svg>
-          <div className="gauge-center">
-            <span className="gauge-pct">{pct}%</span>
-            <span className="gauge-sub">
-              {count}/{total} ready
+        <div className="readiness-bar-wrap">
+          <div className="readiness-bar-head">
+            <span className="readiness-score-num">{pct}%</span>
+            <span className={`readiness-badge ${statusClass}`}>
+              {count >= 5 ? (
+                <ShieldCheck size={14} aria-hidden="true" />
+              ) : (
+                <ShieldAlert size={14} aria-hidden="true" />
+              )}
+              {statusLabel}
             </span>
+          </div>
+          <div className="readiness-progress-track" aria-hidden="true">
+            <div className={`readiness-progress-fill ${statusClass}`} style={{ width: `${pct}%` }} />
           </div>
         </div>
 
-        <div className="readiness-status" style={{ color: statusColor }}>
-          {pct >= 84 ? <ShieldCheck size={18} aria-hidden="true" /> : <ShieldAlert size={18} aria-hidden="true" />}
-          <span>{statusLabel}</span>
+        <p className="readiness-dossier-msg">{statusMsg}</p>
+
+        {missingItems.length > 0 ? (
+          <div className="readiness-missing-block">
+            <span className="dossier-kicker">Open Items Before ETA ({missingItems.length})</span>
+            <ul className="readiness-missing-list">
+              {missingItems.map((m) => (
+                <li key={m.id}>{m.label}</li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <div className="readiness-all-clear">
+            <Check size={16} aria-hidden="true" />
+            <span>Ready for HS-code verification and pre-arrival ICUMS review.</span>
+          </div>
+        )}
+
+        <div className="ledger-actions" style={{ marginTop: 22 }}>
+          <button
+            type="button"
+            className="btn btn-amber"
+            style={{ width: '100%' }}
+            onClick={onBookCheck}
+          >
+            Send Draft Papers for Review <ArrowRight size={16} />
+          </button>
         </div>
-
-        <p style={{ fontSize: '0.9rem', color: 'var(--ink-700)', textAlign: 'center', margin: '10px 0 22px' }}>
-          {statusMsg}
-        </p>
-
-        <button type="button" className="btn btn-primary" style={{ width: '100%' }} onClick={onBookCheck}>
-          Send Papers for a Pre-Check <ArrowRight size={16} />
-        </button>
-      </div>
+      </aside>
     </div>
   );
 }

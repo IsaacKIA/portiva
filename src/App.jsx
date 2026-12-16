@@ -43,6 +43,7 @@ import { FaqAccordion } from './components/FaqAccordion';
 import { Reveal } from './components/Reveal';
 import { MobileDrawer } from './components/MobileDrawer';
 import { ServicesMegaMenu } from './components/ServicesMegaMenu';
+import { DirectContactSection } from './components/DirectContactSection';
 import { ServiceDetailPage } from './components/ServiceDetailPage';
 
 const NAV_ITEMS = [
@@ -148,7 +149,6 @@ export function App() {
   const [showFloatingWa, setShowFloatingWa] = useState(false);
   const [heroIdx, setHeroIdx] = useState(0);
   const [heroAutoPlay, setHeroAutoPlay] = useState(true);
-  const [activeModelIdx, setActiveModelIdx] = useState(0);
   const [accraTime, setAccraTime] = useState('');
 
   const navigate = useCallback((nextPage, opts = {}) => {
@@ -554,7 +554,7 @@ export function App() {
                       <div className="editorial-section-head">
                         <div>
                           <div className="eyebrow">Services</div>
-                          <h2 className="editorial-h2">Five practical divisions. One accountable firm.</h2>
+                          <h2 className="editorial-h2">Five core services. One accountable firm.</h2>
                         </div>
                         <div className="editorial-head-right">
                           <p className="lead">
@@ -729,12 +729,19 @@ export function App() {
                       ))}
                     </div>
 
-                    <div style={{ marginTop: 76, maxWidth: 900 }}>
+                    <div className="faq-split-layout">
                       <Reveal>
-                        <div className="eyebrow">Common Questions</div>
-                        <h2 className="editorial-h2" style={{ marginBottom: 10 }}>
-                          Straight answers on quotes, clearing, and fleet support.
-                        </h2>
+                        <div className="faq-editorial-aside">
+                          <div className="eyebrow">Common Questions</div>
+                          <h2 className="editorial-h2">
+                            Straight answers on quotes, clearing, and fleet support.
+                          </h2>
+                          <p className="faq-aside-note">
+                            Have a specific HS code, vehicle, or storage question? Write directly to
+                            our Accra desk at{' '}
+                            <a href={`mailto:${COMPANY_INFO.email}`}>{COMPANY_INFO.email}</a>.
+                          </p>
+                        </div>
                       </Reveal>
                       <Reveal delay={50}>
                         <FaqAccordion />
@@ -1157,33 +1164,40 @@ export function App() {
                           <div className="eyebrow">Engagement Terms</div>
                           <h2 className="editorial-h2">Arrangements built around your volume.</h2>
                         </div>
-                        <div className="sector-pills" style={{ marginTop: 0 }}>
-                          {CLIENT_SECTORS.slice(0, 5).map((s) => (
-                            <span className="sector-pill" key={s}>
-                              {s}
-                            </span>
-                          ))}
-                        </div>
+                        <p className="lead">
+                          Work with Portiva on a single shipment, a monthly SME dispatch and
+                          storage plan, or a consolidated institutional account.
+                        </p>
                       </div>
                     </Reveal>
 
                     <div className="about-models-grid">
-                      {ENGAGEMENT_MODELS.map((m, idx) => {
-                        const isActive = idx === activeModelIdx;
-                        return (
-                          <button
-                            key={m.name}
-                            type="button"
-                            className={`about-model-card ${isActive ? 'is-active' : ''}`}
-                            onClick={() => setActiveModelIdx(idx)}
-                            onMouseEnter={() => setActiveModelIdx(idx)}
+                      {ENGAGEMENT_MODELS.map((m, idx) => (
+                        <article key={m.name} className="about-model-card">
+                          <span className="about-model-idx">0{idx + 1}</span>
+                          <h3>{m.name}</h3>
+                          <p className="about-model-best">{m.bestFor}</p>
+                          <p className="about-model-detail">{m.detail}</p>
+                          <a
+                            href="/quote"
+                            className="about-model-link"
+                            onClick={(e) => handleLinkClick(e, 'quote')}
                           >
-                            <h3>{m.name}</h3>
-                            <p className="about-model-best">{m.bestFor}</p>
-                            <p className="about-model-detail">{m.detail}</p>
-                          </button>
-                        );
-                      })}
+                            Request terms <ArrowRight size={13} aria-hidden="true" />
+                          </a>
+                        </article>
+                      ))}
+                    </div>
+
+                    <div className="about-sectors-band">
+                      <span className="about-sectors-label">Clients we serve across Ghana</span>
+                      <div className="sector-pills" style={{ marginTop: 0 }}>
+                        {CLIENT_SECTORS.map((s) => (
+                          <span className="sector-pill" key={s}>
+                            {s}
+                          </span>
+                        ))}
+                      </div>
                     </div>
 
                     <Reveal delay={70}>
@@ -1247,7 +1261,7 @@ export function App() {
                     <div className="contact-channels-grid">
                       <a
                         href="/quote"
-                        className="contact-channel-card is-wa"
+                        className="contact-channel-card is-dark-card"
                         onClick={(e) => handleLinkClick(e, 'quote', { quoteType: 'customs' })}
                       >
                         <div className="contact-ch-top">
@@ -1255,8 +1269,8 @@ export function App() {
                           <ArrowUpRight size={18} />
                         </div>
                         <h2>Itemised Quote Desk</h2>
-                        <p>Build a formatted shipment, storage, or fleet brief in under a minute.</p>
-                        <span className="contact-ch-cta">Launch Quote Builder →</span>
+                        <p>Request separated cedi figures for freight, ICUMS clearance, storage, or fleet.</p>
+                        <span className="contact-ch-cta">Open Quote Desk →</span>
                       </a>
 
                       <a href={`mailto:${COMPANY_INFO.email}`} className="contact-channel-card">
@@ -1280,17 +1294,11 @@ export function App() {
                       </div>
                     </div>
 
-                    <div style={{ marginTop: 64 }}>
-                      <div className="editorial-section-head">
-                        <div>
-                          <div className="eyebrow">Direct Brief</div>
-                          <h2 className="editorial-h2">Send your shipment or travel details now.</h2>
-                        </div>
-                        <p className="lead">
-                          Generates a reference code ready to email or message directly to our desk.
-                        </p>
-                      </div>
-                      <QuoteBuilder initialType={quotePreset} />
+                    <div style={{ marginTop: 52 }}>
+                      <DirectContactSection
+                        onOpenProfile={() => setProfileOpen(true)}
+                        onGoQuote={() => navigate('quote', { quoteType: 'freight' })}
+                      />
                     </div>
                   </div>
                 </section>
@@ -1383,10 +1391,10 @@ export function App() {
           </div>
         </footer>
 
-        {/* Desktop Floating Action + Mobile Bottom Dock (hidden when already on /quote) */}
-        {showFloatingWa && page !== 'quote' && (
+        {/* Desktop WhatsApp (only if live number configured) + Mobile Bottom Dock */}
+        {showFloatingWa && page !== 'quote' && page !== 'contact' && (
           <>
-            {isWa ? (
+            {isWa && (
               <a
                 href={directContactHref}
                 target="_blank"
@@ -1395,14 +1403,6 @@ export function App() {
                 aria-label="Chat with Portiva Logistics Consult on WhatsApp"
               >
                 <MessageCircle size={17} aria-hidden="true" /> WhatsApp Accra Desk
-              </a>
-            ) : (
-              <a
-                href="/quote"
-                className="btn btn-primary floating-wa floating-wa-desktop"
-                onClick={(e) => handleLinkClick(e, 'quote', { quoteType: 'freight' })}
-              >
-                Request Itemised Quote <ArrowRight size={15} aria-hidden="true" />
               </a>
             )}
 

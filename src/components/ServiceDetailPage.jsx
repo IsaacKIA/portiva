@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, CheckCircle2, Mail, MessageCircle } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Mail, MessageCircle } from 'lucide-react';
 import { SERVICES, buildDirectMessageHref, hasLiveWhatsApp } from '../data/content';
 import { LandedCostStudio } from './LandedCostStudio';
 import { Reveal } from './Reveal';
@@ -11,11 +11,9 @@ export function ServiceDetailPage({
   onQuoteService,
 }) {
   const [activeCapIdx, setActiveCapIdx] = useState(0);
-  const [activeStepIdx, setActiveStepIdx] = useState(0);
 
   useEffect(() => {
     setActiveCapIdx(0);
-    setActiveStepIdx(0);
   }, [service.slug]);
 
   const currentIdx = SERVICES.findIndex((s) => s.slug === service.slug);
@@ -33,7 +31,7 @@ export function ServiceDetailPage({
 
   return (
     <main className="svc-page">
-      {/* 1. FULL-BLEED CINEMA DIVISION HERO */}
+      {/* 1. FULL-BLEED CINEMA SERVICE HERO */}
       <section className="svc-hero">
         <div className="svc-hero-bg">
           <img
@@ -44,11 +42,9 @@ export function ServiceDetailPage({
             className="editorial-img svc-hero-img"
           />
           <div className="svc-hero-overlay" />
-          <div className="hero-grain" aria-hidden="true" />
         </div>
 
         <div className="container svc-hero-inner">
-          {/* Breadcrumb + Division Switcher Pills */}
           <div className="svc-hero-top">
             <nav className="svc-breadcrumb" aria-label="Breadcrumb">
               <a
@@ -74,7 +70,7 @@ export function ServiceDetailPage({
               <span className="is-current">{service.shortTitle.toUpperCase()}</span>
             </nav>
 
-            <div className="svc-Siblings-rail" role="navigation" aria-label="Switch division">
+            <div className="svc-Siblings-rail" role="navigation" aria-label="Switch service">
               {SERVICES.map((s) => (
                 <a
                   key={s.slug}
@@ -91,7 +87,6 @@ export function ServiceDetailPage({
             </div>
           </div>
 
-          {/* Monumental Title & concise human summary */}
           <div className="svc-hero-body">
             <motion.div
               className="eyebrow"
@@ -146,7 +141,6 @@ export function ServiceDetailPage({
             </motion.div>
           </div>
 
-          {/* 3-Column Frosted Telemetry Strip */}
           {service.stats && (
             <div className="svc-stats-bar">
               {service.stats.map((st) => (
@@ -166,19 +160,18 @@ export function ServiceDetailPage({
           <Reveal>
             <div className="editorial-section-head">
               <div>
-                <div className="eyebrow">WHAT WE HANDLE</div>
+                <div className="eyebrow">Operational Scope</div>
                 <h2 className="editorial-h2">{service.title}</h2>
               </div>
               <p className="lead">
-                Built for <strong>{service.idealFor.toLowerCase()}</strong> — select any capability
-                below to inspect how it runs on the ground.
+                Structured for <strong>{service.idealFor.toLowerCase()}</strong> — select each
+                area below to review how we coordinate it on the ground.
               </p>
             </div>
           </Reveal>
 
           <div className="svc-cap-studio">
-            {/* Interactive Capability Selector Cards */}
-            <div className="svc-cap-list" role="tablist" aria-label="Division capabilities">
+            <div className="svc-cap-list" role="tablist" aria-label="Service capabilities">
               {caps.map((cap, idx) => {
                 const isActive = idx === activeCapIdx;
                 return (
@@ -210,7 +203,6 @@ export function ServiceDetailPage({
               })}
             </div>
 
-            {/* Framed Zero-Flash Crossfade Stage */}
             <div className="svc-cap-stage">
               <div className="svc-cap-frame">
                 {caps.map((cap, idx) => {
@@ -226,9 +218,9 @@ export function ServiceDetailPage({
                       initial={false}
                       animate={{
                         opacity: isCurrent ? 1 : 0,
-                        scale: isCurrent ? 1 : 1.05,
+                        scale: isCurrent ? 1 : 1.04,
                       }}
-                      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                     />
                   );
                 })}
@@ -241,11 +233,10 @@ export function ServiceDetailPage({
                 )}
               </div>
 
-              {/* Concise Verified Scope Checklist */}
               <div className="svc-scope-strip">
                 {service.proofBullets.map((b) => (
                   <div key={b} className="svc-scope-item">
-                    <CheckCircle2 size={16} className="check-icon" aria-hidden="true" />
+                    <Check size={15} className="check-icon" aria-hidden="true" />
                     <span>{b}</span>
                   </div>
                 ))}
@@ -255,46 +246,37 @@ export function ServiceDetailPage({
         </div>
       </section>
 
-      {/* 3. INTERACTIVE 4-STAGE DIVISION WORKFLOW */}
+      {/* 3. ARCHITECTURAL 4-STEP PROCESS TIMELINE (Honest static sequence, zero fake radio buttons) */}
       <section className="section section-navy">
         <div className="container">
           <Reveal>
             <div className="editorial-section-head is-dark">
               <div>
-                <div className="eyebrow">OPERATING CADENCE</div>
-                <h2 className="editorial-h2">Four clear steps. Zero guesswork.</h2>
+                <div className="eyebrow">How This Service Runs</div>
+                <h2 className="editorial-h2">Four clear steps from brief to closeout.</h2>
               </div>
               <p className="lead">
-                Tap any stage to see how our Accra coordinator keeps your file moving cleanly.
+                Every assignment is managed by a single Accra coordinator with written cost lines
+                approved before work begins.
               </p>
             </div>
           </Reveal>
 
-          <div className="svc-workflow-grid">
-            {workflow.map((wf, idx) => {
-              const isActive = idx === activeStepIdx;
-              return (
-                <button
-                  key={wf.step}
-                  type="button"
-                  className={`svc-wf-card ${isActive ? 'is-active' : ''}`}
-                  onClick={() => setActiveStepIdx(idx)}
-                  onMouseEnter={() => setActiveStepIdx(idx)}
-                >
-                  <div className="svc-wf-top">
-                    <span className="svc-wf-num">Step {wf.step}</span>
-                    <span className="svc-wf-dot" />
-                  </div>
-                  <h3>{wf.title}</h3>
-                  <p>{wf.note}</p>
-                </button>
-              );
-            })}
-          </div>
+          <ol className="svc-workflow-grid">
+            {workflow.map((wf) => (
+              <li key={wf.step} className="svc-wf-step">
+                <div className="svc-wf-rule">
+                  <span className="svc-wf-num">{wf.step}</span>
+                </div>
+                <h3>{wf.title}</h3>
+                <p>{wf.note}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* 4. EMBEDDED INTERACTIVE TOOL OR FIELD FILMSTRIP */}
+      {/* 4. EMBEDDED IMPORTER CALCULATOR OR FULL DELIVERABLES SPECIFICATION */}
       {showCalculator ? (
         <section className="section section-subtle">
           <div className="container">
@@ -307,42 +289,50 @@ export function ServiceDetailPage({
         <section className="section section-subtle">
           <div className="container">
             <Reveal>
-              <div className="section-head-row" style={{ marginBottom: 28 }}>
-                <div>
-                  <div className="eyebrow">DIVISION GALLERY</div>
-                  <h2 className="editorial-h2">On the ground in Ghana.</h2>
+              <div className="svc-deliverables-panel">
+                <div className="svc-deliv-left">
+                  <div className="eyebrow">Included Deliverables</div>
+                  <h2 className="section-h2" style={{ marginBottom: 10 }}>
+                    What our team coordinates on your file.
+                  </h2>
+                  <p className="lead" style={{ marginBottom: 22 }}>
+                    Engage us for a single shipment or recurring monthly support across Greater
+                    Accra, Tema, and regional corridors.
+                  </p>
+                  <div className="svc-deliv-actions">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => onQuoteService(service.quotePreset)}
+                    >
+                      {service.ctaLabel} <ArrowRight size={15} />
+                    </button>
+                    <a
+                      href={directHref}
+                      target={isWa ? '_blank' : undefined}
+                      rel={isWa ? 'noreferrer' : undefined}
+                      className="btn btn-outline"
+                    >
+                      {isWa ? 'WhatsApp Desk' : 'Email Accra Desk'}
+                    </a>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => onQuoteService(service.quotePreset)}
-                >
-                  {service.ctaLabel} <ArrowRight size={15} />
-                </button>
+
+                <ul className="svc-deliv-list">
+                  {(service.deliverables || []).map((item) => (
+                    <li key={item}>
+                      <Check size={16} className="check-icon" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </Reveal>
-
-            <div className="svc-filmstrip">
-              {(service.gallery || []).map((photo, idx) => (
-                <Reveal key={photo.src} delay={idx * 60}>
-                  <figure className="svc-film-card">
-                    <img
-                      src={photo.src}
-                      alt={photo.alt}
-                      loading="lazy"
-                      decoding="async"
-                      className="editorial-img"
-                    />
-                    <figcaption>{photo.caption}</figcaption>
-                  </figure>
-                </Reveal>
-              ))}
-            </div>
           </div>
         </section>
       )}
 
-      {/* 5. NEXT-DIVISION FULL-BLEED PHOTOGRAPHIC HANDOFF */}
+      {/* 5. NEXT-SERVICE FULL-BLEED PHOTOGRAPHIC HANDOFF */}
       <section className="svc-next-band">
         <a
           href={`/services/${nextService.slug}`}

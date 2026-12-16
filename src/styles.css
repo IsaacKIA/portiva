@@ -1607,7 +1607,95 @@ a {
   margin-top: 3px;
 }
 
-/* FAQ Accordion */
+/* Editorial FAQ (split layout, hairline rows, no boxed cards) */
+.faq-split-layout {
+  display: grid;
+  grid-template-columns: 0.82fr 1.18fr;
+  gap: 56px;
+  margin-top: 84px;
+  padding-top: 56px;
+  border-top: 1px solid var(--border-strong);
+  align-items: start;
+}
+
+.faq-editorial-aside {
+  position: sticky;
+  top: 104px;
+}
+
+.faq-aside-note {
+  margin: 18px 0 0;
+  font-size: 0.93rem;
+  color: var(--ink-700);
+  max-width: 40ch;
+}
+
+.faq-aside-note a {
+  color: var(--navy-900);
+  font-weight: 600;
+  border-bottom: 1px solid var(--amber-500);
+}
+
+.faq-editorial-list {
+  border-top: 1px solid var(--navy-900);
+}
+
+.faq-editorial-row {
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.faq-editorial-trigger {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 22px 0;
+  display: grid;
+  grid-template-columns: 40px 1fr 28px;
+  align-items: baseline;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--navy-900);
+}
+
+.faq-editorial-num {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--amber-600);
+}
+
+.faq-editorial-q {
+  font-family: var(--font-display);
+  font-size: 1.14rem;
+  font-weight: 600;
+  line-height: 1.32;
+}
+
+.faq-editorial-toggle {
+  justify-self: end;
+  color: var(--ink-500);
+  transition: color 0.2s ease;
+}
+
+.faq-editorial-row.is-open .faq-editorial-toggle,
+.faq-editorial-trigger:hover .faq-editorial-toggle {
+  color: var(--navy-900);
+}
+
+.faq-editorial-row.is-open .faq-panel {
+  grid-template-rows: 1fr;
+}
+
+.faq-panel-inner .faq-editorial-a {
+  margin: 0;
+  padding: 0 40px 24px 52px;
+  color: var(--ink-700);
+  font-size: 0.96rem;
+  line-height: 1.65;
+  max-width: 68ch;
+}
+
+/* FAQ Accordion (legacy) */
 .faq-list {
   display: flex;
   flex-direction: column;
@@ -5466,11 +5554,93 @@ a {
   color: var(--ink-700);
 }
 
-/* Service 4-Stage Workflow */
+/* Service 4-Step Process Timeline (static ordered list) */
 .svc-workflow-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  gap: 32px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.svc-wf-step {
+  color: #ffffff;
+}
+
+.svc-wf-rule {
+  position: relative;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  padding-top: 18px;
+  margin-bottom: 18px;
+}
+
+.svc-wf-rule::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 40px;
+  height: 2px;
+  background: var(--amber-400);
+}
+
+.svc-wf-step .svc-wf-num {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--amber-400);
+  line-height: 1;
+}
+
+.svc-wf-step h3 {
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  margin: 0 0 8px;
+  color: #ffffff;
+}
+
+.svc-wf-step p {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.74);
+  margin: 0;
+  max-width: 30ch;
+}
+
+/* Service Deliverables Specification Panel */
+.svc-deliverables-panel {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 56px;
+  align-items: start;
+}
+
+.svc-deliv-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.svc-deliv-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--navy-900);
+}
+
+.svc-deliv-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border-strong);
+  font-size: 0.97rem;
+  color: var(--ink-900);
+}
+
+.svc-deliv-list li .check-icon {
+  margin-top: 4px;
 }
 
 .svc-wf-card {
@@ -5952,20 +6122,45 @@ a {
 }
 
 .about-model-card {
+  display: flex;
+  flex-direction: column;
   text-align: left;
-  background: #ffffff;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 24px 22px;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  background: transparent;
+  border-top: 2px solid var(--navy-900);
+  padding: 22px 0 0;
 }
 
-.about-model-card.is-active,
-.about-model-card:hover {
-  border-color: var(--navy-900);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-3px);
+.about-model-link {
+  margin-top: auto;
+  padding-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--navy-900);
+}
+
+.about-model-link:hover {
+  color: var(--amber-600);
+}
+
+.about-sectors-band {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.about-sectors-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-500);
 }
 
 .about-model-idx {
@@ -6068,22 +6263,144 @@ a {
   border-color: var(--navy-900);
 }
 
-.contact-channel-card.is-wa {
-  background: linear-gradient(155deg, #0b1f36 0%, #061322 100%);
+.contact-channel-card.is-dark-card {
+  background: var(--navy-900);
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--navy-900);
 }
 
-.contact-channel-card.is-wa .card-tag {
+.contact-channel-card.is-dark-card .card-tag {
   color: var(--amber-400);
 }
 
-.contact-channel-card.is-wa h2 {
+.contact-channel-card.is-dark-card h2 {
   color: #ffffff;
 }
 
-.contact-channel-card.is-wa p {
+.contact-channel-card.is-dark-card p {
   color: rgba(255, 255, 255, 0.78);
+}
+
+.contact-channel-card.is-dark-card .contact-ch-cta {
+  color: var(--amber-400);
+}
+
+/* Contact Direct Desk */
+.contact-direct-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.inline-underline-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--navy-900);
+  border-bottom: 1px solid var(--amber-500);
+  cursor: pointer;
+}
+
+.contact-hours-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.contact-hours-stack strong {
+  color: #ffffff;
+}
+
+.contact-hours-stack p {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Readiness Diagnostic Dossier */
+.readiness-dossier {
+  position: sticky;
+  top: 96px;
+}
+
+.readiness-bar-wrap {
+  margin: 20px 0 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.readiness-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.readiness-score-num {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.readiness-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.readiness-badge.is-warn { color: #fca5a5; }
+.readiness-badge.is-mid { color: var(--amber-400); }
+.readiness-badge.is-safe { color: #86efac; }
+
+.readiness-progress-track {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.readiness-progress-fill {
+  height: 100%;
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+}
+
+.readiness-progress-fill.is-warn { background: #ef4444; }
+.readiness-progress-fill.is-mid { background: var(--amber-400); }
+.readiness-progress-fill.is-safe { background: #22c55e; }
+
+.readiness-dossier-msg {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.78);
+  margin: 0 0 18px;
+}
+
+.readiness-missing-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.readiness-all-clear {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 0.86rem;
+  color: #86efac;
 }
 
 .contact-ch-top {
@@ -6124,8 +6441,26 @@ a {
   .hub-showcase-row.is-flipped,
   .guide-featured-card,
   .about-manifesto-grid,
-  .contact-channels-grid {
+  .contact-channels-grid,
+  .contact-direct-grid,
+  .faq-split-layout,
+  .svc-deliverables-panel {
     grid-template-columns: 1fr;
+  }
+
+  .faq-split-layout {
+    gap: 24px;
+    margin-top: 56px;
+    padding-top: 40px;
+  }
+
+  .faq-editorial-aside,
+  .readiness-dossier {
+    position: static;
+  }
+
+  .svc-deliverables-panel {
+    gap: 28px;
   }
 
   .hub-showcase-row.is-flipped .hub-showcase-media {
@@ -6214,6 +6549,24 @@ a {
   .about-rules-grid,
   .about-models-grid {
     grid-template-columns: 1fr;
+  }
+
+  .svc-workflow-grid {
+    gap: 26px;
+  }
+
+  .faq-editorial-trigger {
+    grid-template-columns: 30px 1fr 22px;
+    padding: 18px 0;
+  }
+
+  .faq-editorial-q {
+    font-size: 1.02rem;
+  }
+
+  .faq-panel-inner .faq-editorial-a {
+    padding: 0 0 20px 42px;
+    font-size: 0.93rem;
   }
 
   .hub-showcase-body,

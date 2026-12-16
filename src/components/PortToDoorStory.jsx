@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { PORT_TO_DOOR_STAGES } from '../data/content';
 
 export function PortToDoorStory({ onStartQuote }) {
@@ -141,7 +141,7 @@ export function PortToDoorStory({ onStartQuote }) {
               <h3 className="story-chapter-title">{st.title}</h3>
               <p className="story-chapter-body">{st.body}</p>
               <div className="story-chapter-proof">
-                <CheckCircle2 size={15} aria-hidden="true" />
+                <Check size={15} aria-hidden="true" />
                 <span>{st.proof}</span>
               </div>
             </div>

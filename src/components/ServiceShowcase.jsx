@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { SERVICES } from '../data/content';
 
 export function ServiceShowcase({ onQuoteService, onViewAll }) {
@@ -37,7 +37,7 @@ export function ServiceShowcase({ onQuoteService, onViewAll }) {
   return (
     <div className="editorial-index-grid">
       {/* Left: Hairline Editorial Index (Desktop) / Horizontal Snap Pills (Mobile) */}
-      <div className="editorial-index-rail" role="tablist" aria-label="Portiva five core divisions">
+      <div className="editorial-index-rail" role="tablist" aria-label="Portiva five core services">
         {SERVICES.map((svc) => {
           const isActive = svc.id === activeId;
           return (
@@ -162,7 +162,7 @@ export function ServiceShowcase({ onQuoteService, onViewAll }) {
             <ul className="check-list" style={{ marginTop: 14 }}>
               {(active.proofBullets || active.deliverables.slice(0, 3)).map((item) => (
                 <li key={item}>
-                  <CheckCircle2 size={16} className="check-icon" aria-hidden="true" />
+                  <Check size={15} className="check-icon" aria-hidden="true" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -177,7 +177,7 @@ export function ServiceShowcase({ onQuoteService, onViewAll }) {
                 {active.ctaLabel} <ArrowRight size={15} />
               </button>
               <button type="button" className="btn btn-outline" onClick={() => onViewAll(active.slug)}>
-                Division Page
+                Service Overview
               </button>
             </div>
           </motion.div>

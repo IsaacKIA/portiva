@@ -125,7 +125,7 @@ export function ServicesMegaMenu({
                           onSelectService(preview.slug);
                         }}
                       >
-                        Explore Division <ArrowRight size={14} />
+                        View Service <ArrowRight size={14} />
                       </a>
                       <button
                         type="button"
@@ -149,7 +149,7 @@ export function ServicesMegaMenu({
                     onViewAllServices();
                   }}
                 >
-                  <Layers size={14} aria-hidden="true" /> All 5 Divisions Overview <ArrowRight size={13} />
+                  <Layers size={14} aria-hidden="true" /> All Five Services <ArrowRight size={13} />
                 </a>
                 <div className="mega-footer-right">
                   {onViewTools && (
