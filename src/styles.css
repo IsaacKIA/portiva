@@ -1757,16 +1757,113 @@ a {
 /* Quote Builder */
 .quote-layout {
   display: grid;
-  grid-template-columns: 1.25fr 0.75fr;
+  grid-template-columns: 1.2fr 0.8fr;
   gap: 32px;
   align-items: start;
+}
+
+.quote-intake-card {
+  padding: 34px;
+}
+
+.quote-section-header {
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.quote-step-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber-600);
+  margin-bottom: 10px;
 }
 
 .quote-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 24px;
+  margin-bottom: 0;
+}
+
+.quote-fieldset-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--navy-900);
+  margin: 0 0 14px;
+}
+
+.quote-fieldset-title.is-spaced {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.quote-submit-bar {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.quote-submit-note {
+  font-size: 0.83rem;
+  color: var(--ink-500);
+}
+
+/* Confirmation Panel */
+.quote-confirm-panel {
+  padding: 12px 0 6px;
+}
+
+.quote-confirm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #15803d;
+  background: #eef9f2;
+  border: 1px solid rgba(21, 128, 61, 0.3);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+}
+
+.quote-confirm-panel h2 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  color: var(--navy-900);
+  margin: 0 0 10px;
+  line-height: 1.2;
+}
+
+.quote-confirm-panel p {
+  font-size: 0.96rem;
+  color: var(--ink-700);
+  max-width: 58ch;
+  margin: 0 0 24px;
+}
+
+.quote-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.quote-confirm-foot {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
 }
 
 .quote-tab {
@@ -1833,26 +1930,144 @@ a {
   border-color: var(--amber-600);
 }
 
-.summary-box {
+/* Corporate Specification & Billing Dossier (Right Sidebar on /quote) */
+.quote-desk-dossier {
   background: var(--navy-900);
   color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 2px solid var(--amber-400);
   border-radius: var(--radius-lg);
   padding: 28px;
   position: sticky;
   top: 96px;
+  box-shadow: var(--shadow-md);
 }
 
-.summary-pre {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--radius-sm);
-  padding: 16px;
+.dossier-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.dossier-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
-  line-height: 1.55;
-  white-space: pre-wrap;
-  color: rgba(255, 255, 255, 0.92);
-  margin: 16px 0 20px;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber-400);
+  margin-bottom: 12px;
+}
+
+.dossier-spec-table {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dossier-spec-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.85rem;
+}
+
+.dossier-spec-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.dossier-spec-row dt {
+  color: rgba(255, 255, 255, 0.62);
+  flex-shrink: 0;
+}
+
+.dossier-spec-row dd {
+  margin: 0;
+  color: #ffffff;
+  font-weight: 600;
+  text-align: right;
+  word-break: break-word;
+}
+
+.dossier-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 22px 0;
+}
+
+.dossier-title {
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0 0 12px;
+  line-height: 1.24;
+}
+
+.dossier-check-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dossier-check-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.dossier-check-list li svg {
+  color: var(--amber-400);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.dossier-doc-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.dossier-footer {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.dossier-hours {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dossier-direct-mail {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--amber-400);
+}
+
+.dossier-direct-mail:hover {
+  text-decoration: underline;
 }
 
 /* Guides */
@@ -2986,7 +3201,7 @@ a {
   }
 
   .readiness-score-card,
-  .summary-box {
+  .quote-desk-dossier {
     position: static;
   }
 
@@ -3314,10 +3529,20 @@ a {
 
   .showcase-content,
   .corridor-detail-card,
+  .quote-intake-card,
+  .quote-desk-dossier,
   .service-detail-inner,
   .guide-article,
   .profile-doc {
     padding: 20px 18px;
+  }
+
+  .quote-submit-bar .btn {
+    width: 100%;
+  }
+
+  .quote-confirm-actions .btn {
+    width: 100%;
   }
 
   .hub-label {

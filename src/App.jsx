@@ -1383,8 +1383,8 @@ export function App() {
           </div>
         </footer>
 
-        {/* Desktop Floating Action + Mobile Bottom Dock */}
-        {showFloatingWa && (
+        {/* Desktop Floating Action + Mobile Bottom Dock (hidden when already on /quote) */}
+        {showFloatingWa && page !== 'quote' && (
           <>
             {isWa ? (
               <a
