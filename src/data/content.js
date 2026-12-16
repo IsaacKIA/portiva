@@ -103,11 +103,23 @@ export const MARQUEE_ROUTES = [
 export const SERVICES = [
   {
     id: 'freight',
+    slug: 'freight-forwarding',
     code: '01',
     shortTitle: 'Freight & Haulage',
     badge: 'SEA • AIR • ROAD',
+    heroHeadline: 'Sea, air and highway cargo',
+    heroAccent: 'moved on schedule.',
+    seoTitle: 'Freight Forwarding, Container Haulage & Courier in Ghana | Portiva Logistics',
+    seoDescription:
+      'FCL and LCL sea freight into Tema Port, priority air cargo via KIA, nationwide truck haulage to Kumasi, Takoradi and Tamale, plus same-day Accra courier.',
     image: '/images/optimized/ghana-highway-container-haulage.webp',
+    heroImage: '/images/optimized/hero-tema-port-maritime.webp',
     imageAlt: 'Container haulage truck moving commercial freight along a sunlit Ghanaian highway corridor',
+    stats: [
+      { label: 'SEA & AIR GATEWAYS', value: 'Tema Port & KIA' },
+      { label: 'ROAD COVERAGE', value: 'All 16 Regions' },
+      { label: 'METRO COURIER', value: 'Same-Day Accra' },
+    ],
     gallery: [
       {
         src: '/images/optimized/ghana-highway-container-haulage.webp',
@@ -124,6 +136,32 @@ export const SERVICES = [
         alt: 'Nose-loading cargo freighter receiving netted air cargo pallets on the tarmac',
         caption: 'KIA Priority Air Freight',
       },
+    ],
+    capabilities: [
+      {
+        tag: '01 / INTERNATIONAL LANES',
+        title: 'Sea & Air Freight Into Ghana',
+        detail: '20ft/40ft FCL, shared LCL groupage, and priority KIA air cargo from China, Europe, UK, US, and UAE.',
+        image: '/images/optimized/tema-port-container-vessel.webp',
+      },
+      {
+        tag: '02 / REGIONAL CORRIDORS',
+        title: 'Nationwide Heavy & Box Haulage',
+        detail: 'Tracked container and flatbed dispatch from Tema straight to Kumasi, Takoradi, Tamale, and regional depots.',
+        image: '/images/optimized/tema-nationwide-haulage-trucks.webp',
+      },
+      {
+        tag: '03 / GREATER ACCRA METRO',
+        title: 'Same-Day Commercial Courier',
+        detail: 'Scheduled van and parcel runs across Spintex, Osu, Tema, and East Legon with signed waybills and photos.',
+        image: '/images/optimized/accra-commercial-van-loading.webp',
+      },
+    ],
+    workflow: [
+      { step: '01', title: 'Lane & Mode Lock', note: 'Confirm FCL, LCL, air, or truck capacity and transit dates upfront.' },
+      { step: '02', title: 'Itemised Cedi Quote', note: 'Freight, terminal fees, haulage, and Portiva fee listed separately.' },
+      { step: '03', title: 'Live Transit Check-Ins', note: 'WhatsApp milestones at loading, vessel/flight arrival, and highway dispatch.' },
+      { step: '04', title: 'Signed Handover', note: 'Waybill signature, delivery photo proof, and empty-box return confirmed.' },
     ],
     metricLabel: 'Coverage',
     metricValue: 'Tema, KIA & All 16 Regions',
@@ -148,11 +186,23 @@ export const SERVICES = [
   },
   {
     id: 'customs',
+    slug: 'customs-clearance',
     code: '02',
     shortTitle: 'Customs Assistance',
     badge: 'ICUMS • PRE-ARRIVAL',
+    heroHeadline: 'Fix paperwork before arrival,',
+    heroAccent: 'never at Tema Port.',
+    seoTitle: 'Tema Port & KIA Customs Clearance Assistance (ICUMS) | Portiva Logistics',
+    seoDescription:
+      'Pre-arrival commercial invoice, HS code, and ICUMS verification 7–10 days before ETA, with clearance executed through licensed customs house agents.',
     image: '/images/optimized/tema-customs-yard-officer.webp',
+    heroImage: '/images/optimized/tema-port-quay-operations.webp',
     imageAlt: 'Logistics operations officer with radio and laptop verifying container records in a port yard',
+    stats: [
+      { label: 'AUDIT WINDOW', value: '7–10 Days Pre-ETA' },
+      { label: 'FILING PROTOCOL', value: 'GRA ICUMS Aligned' },
+      { label: 'QUOTE MODEL', value: 'Duties Separated' },
+    ],
     gallery: [
       {
         src: '/images/optimized/tema-customs-yard-officer.webp',
@@ -169,6 +219,32 @@ export const SERVICES = [
         alt: 'Accra customs support coordinator assisting importers with pre-arrival document checks',
         caption: 'Dedicated Accra Clearing Desk',
       },
+    ],
+    capabilities: [
+      {
+        tag: '01 / PRE-ARRIVAL AUDIT',
+        title: 'Invoice, BL & Permit Verification',
+        detail: 'We check consignee names, weights, descriptions, and FDA/GSA/EPA permits before the ship docks.',
+        image: '/images/optimized/accra-customs-desk-support.webp',
+      },
+      {
+        tag: '02 / LICENSED ICUMS FILING',
+        title: 'Authorised Clearing Execution',
+        detail: 'Clearance runs strictly through appropriately licensed customs house agents under GRA procedures.',
+        image: '/images/optimized/tema-customs-yard-officer.webp',
+      },
+      {
+        tag: '03 / DEMURRAGE DEFENCE',
+        title: 'Fast Release & Export Papers',
+        detail: 'Coordinated terminal exams, Delivery Orders, and ECOWAS/AfCFTA outbound export documentation.',
+        image: '/images/optimized/tema-container-inspection.webp',
+      },
+    ],
+    workflow: [
+      { step: '01', title: 'Draft Paper Audit', note: 'Send draft BL/AWB, invoice, and packing list 7–10 days before arrival.' },
+      { step: '02', title: 'HS Code & Duty Line', note: 'Confirm classification and separate statutory GRA duties in writing.' },
+      { step: '03', title: 'Licensed ICUMS Filing', note: 'File and supervise terminal exam through authorised clearing partners.' },
+      { step: '04', title: 'Gate-Out Inside Free Days', note: 'Truck positioned early so cargo clears before port rent starts.' },
     ],
     metricLabel: 'Focus',
     metricValue: 'Documents Audited Before ETA',
@@ -193,11 +269,23 @@ export const SERVICES = [
   },
   {
     id: 'warehousing',
+    slug: 'warehousing-fulfilment',
     code: '03',
     shortTitle: 'Warehousing & Fulfilment',
     badge: 'STORAGE • CRATING • SME',
+    heroHeadline: 'Flexible Accra storage',
+    heroAccent: 'without heavy leases.',
+    seoTitle: 'Commercial Warehousing, Export Crating & SME Fulfilment Accra | Portiva',
+    seoDescription:
+      'Short-term and monthly pallet or carton storage along the Accra–Tema corridor, inventory cycle counts, protective export crating, and daily SME order dispatch.',
     image: '/images/optimized/accra-commercial-warehouse.webp',
+    heroImage: '/images/optimized/accra-commercial-warehouse.webp',
     imageAlt: 'Modern commercial warehouse in the Accra-Tema corridor with palletised cargo racks and wooden export crates',
+    stats: [
+      { label: 'CORRIDOR', value: 'Accra & Tema Bays' },
+      { label: 'TERMS', value: 'Short-Term & Monthly' },
+      { label: 'DISPATCH', value: 'Daily Order Packing' },
+    ],
     gallery: [
       {
         src: '/images/optimized/accra-commercial-warehouse.webp',
@@ -214,6 +302,32 @@ export const SERVICES = [
         alt: 'Cargo handler measuring a shrink-wrapped export carton at a commercial loading bay',
         caption: 'Protective Export Crating & Packing',
       },
+    ],
+    capabilities: [
+      {
+        tag: '01 / FLEXIBLE STORAGE',
+        title: 'Commercial Pallet & Carton Bays',
+        detail: 'Hold seasonal overflow or wholesale imports along the Accra–Tema corridor without multi-year leases.',
+        image: '/images/optimized/accra-commercial-warehouse.webp',
+      },
+      {
+        tag: '02 / STOCK VISIBILITY',
+        title: 'Devanning & Cycle Counts',
+        detail: 'Supervised container offloading, bin labelling, and scheduled stock reports you can reconcile easily.',
+        image: '/images/optimized/accra-warehouse-inventory-audit.webp',
+      },
+      {
+        tag: '03 / CRATING & FULFILMENT',
+        title: 'Export Packaging & SME Dispatch',
+        detail: 'Wooden export crating, shrink-wrapping, and daily e-commerce order packing with signed delivery.',
+        image: '/images/optimized/accra-export-packaging-measurement.webp',
+      },
+    ],
+    workflow: [
+      { step: '01', title: 'Bay Sizing', note: 'Match pallet or sqm space to your incoming volume and duration.' },
+      { step: '02', title: 'Supervised Intake', note: 'Tally cartons on arrival, flag damage immediately, and log bin locations.' },
+      { step: '03', title: 'Pack or Crate', note: 'Prepare daily B2B/e-commerce orders or build protective export crates.' },
+      { step: '04', title: 'Tracked Dispatch', note: 'Hand off to Accra couriers or regional haulage with stock updates.' },
     ],
     metricLabel: 'Flexibility',
     metricValue: 'Short-Term & Monthly Bays',
@@ -238,11 +352,23 @@ export const SERVICES = [
   },
   {
     id: 'fleet',
+    slug: 'corporate-fleet',
     code: '04',
     shortTitle: 'Fleet & Corporate Travel',
     badge: 'KIA TRANSFERS • 4X4 FLEET',
+    heroHeadline: 'Executive and field mobility',
+    heroAccent: 'that runs on time.',
+    seoTitle: 'Corporate Fleet Management & KIA Airport Transfers Accra | Portiva Logistics',
+    seoDescription:
+      'Flight-tracked KIA executive pickups, Accra business runs, vetted 4x4 upcountry NGO and project vehicles, plus institutional fleet maintenance oversight.',
     image: '/images/optimized/accra-executive-suv-fleet.webp',
+    heroImage: '/images/optimized/hero-accra-executive-fleet.webp',
     imageAlt: 'Lineup of black and bronze Toyota Land Cruiser executive 4x4 SUVs ready for corporate dispatch in Accra',
+    stats: [
+      { label: 'AIRPORT DESK', value: '24/7 Flight-Tracked KIA' },
+      { label: 'FIELD FLEET', value: 'Vetted 4x4 & Saloons' },
+      { label: 'OVERSIGHT', value: 'Fuel & Maintenance Logs' },
+    ],
     gallery: [
       {
         src: '/images/optimized/accra-executive-suv-fleet.webp',
@@ -259,6 +385,32 @@ export const SERVICES = [
         alt: 'Row of white commercial vans staged at a distribution depot',
         caption: 'Institutional Fleet Management',
       },
+    ],
+    capabilities: [
+      {
+        tag: '01 / AIRPORT & VIP',
+        title: 'Flight-Tracked KIA Transfers',
+        detail: 'Punctual tarmac-to-hotel pickups for visiting executives, boards, embassies, and conference guests.',
+        image: '/images/optimized/hero-accra-executive-fleet.webp',
+      },
+      {
+        tag: '02 / UPCOUNTRY DEPLOYMENTS',
+        title: 'Vetted 4x4 Project & NGO Runs',
+        detail: 'Experienced corridor drivers and clean 4x4s for multi-day site trips to Kumasi, Takoradi, and Tamale.',
+        image: '/images/optimized/accra-executive-suv-fleet.webp',
+      },
+      {
+        tag: '03 / INSTITUTIONAL FLEETS',
+        title: 'Scheduling, Fuel & Service Logs',
+        detail: 'Driver rosters, preventive maintenance tracking, and fuel-cost controls for company vehicle pools.',
+        image: '/images/optimized/accra-commercial-van-fleet.webp',
+      },
+    ],
+    workflow: [
+      { step: '01', title: 'Itinerary & Flight Sync', note: 'Share flight numbers, passenger count, or upcountry route schedule.' },
+      { step: '02', title: 'Vehicle & Driver Match', note: 'Assign inspected saloon, 4x4 Land Cruiser, or van with vetted driver.' },
+      { step: '03', title: 'Punctual Execution', note: 'Driver staged ahead of pickup with live coordinator check-ins.' },
+      { step: '04', title: 'Clean Monthly Billing', note: 'Consolidated trip logs and itemised invoices for corporate accounts.' },
     ],
     metricLabel: 'Standard',
     metricValue: 'Vetted Drivers • On-Time KIA',
@@ -283,11 +435,23 @@ export const SERVICES = [
   },
   {
     id: 'consulting',
+    slug: 'supply-chain-consulting',
     code: '05',
     shortTitle: 'Supply Chain Consulting',
     badge: 'LANDED COST • ADVISORY',
+    heroHeadline: 'Know your real unit margin',
+    heroAccent: 'before wiring payment.',
+    seoTitle: 'Logistics & Import Landed-Cost Consulting in Ghana | Portiva Logistics',
+    seoDescription:
+      'Pre-import landed-cost modelling, logistics spend audits, SME dispatch workflow setup, and vendor vetting for Ghanaian importers and distributors.',
     image: '/images/optimized/accra-supply-chain-audit.webp',
+    heroImage: '/images/optimized/tema-port-aerial-berth.webp',
     imageAlt: 'Supply chain consultant inspecting organised commercial warehouse shelving aisles in Accra',
+    stats: [
+      { label: 'TIMING', value: 'Pre-Order CIF Modelling' },
+      { label: 'AUDIT SCOPE', value: 'Port, Duty & Haulage' },
+      { label: 'DELIVERABLE', value: 'Unit-Margin Clarity' },
+    ],
     gallery: [
       {
         src: '/images/optimized/accra-supply-chain-audit.webp',
@@ -304,6 +468,32 @@ export const SERVICES = [
         alt: 'Logistics coordinator reviewing container routing on a tablet in a shipping yard',
         caption: 'Route & Vendor Vetting',
       },
+    ],
+    capabilities: [
+      {
+        tag: '01 / PRE-ORDER MODELLING',
+        title: 'Unit Landed-Cost Breakdown',
+        detail: 'Calculate CIF, HS duty bands, levies, port handling, haulage, and FX buffer before paying suppliers.',
+        image: '/images/optimized/tema-port-aerial-berth.webp',
+      },
+      {
+        tag: '02 / LEAKAGE AUDITS',
+        title: 'Port & Transport Spend Review',
+        detail: 'Pinpoint recurring demurrage, inflated local charges, and inefficient haulage routes.',
+        image: '/images/optimized/accra-supply-chain-audit.webp',
+      },
+      {
+        tag: '03 / SME OPERATIONS',
+        title: 'Dispatch & Partner Vetting',
+        detail: 'Set up practical stock controls, delivery zones, and vetted clearing or trucking partners.',
+        image: '/images/optimized/accra-freight-coordinator.webp',
+      },
+    ],
+    workflow: [
+      { step: '01', title: 'Proforma Review', note: 'Share supplier proforma invoice or past 3 months of shipping bills.' },
+      { step: '02', title: 'Cost & Risk Model', note: 'Map exact HS bands, terminal fees, corridor transport, and free-day risks.' },
+      { step: '03', title: 'Action Blueprint', note: 'Receive a concise cedi-per-unit sheet and operational recommendations.' },
+      { step: '04', title: 'Execution Support', note: 'Optional hands-on rollout with Portiva managing your next consignment.' },
     ],
     metricLabel: 'Outcome',
     metricValue: 'Know Margins Before Ordering',

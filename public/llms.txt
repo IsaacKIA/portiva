@@ -13,28 +13,28 @@
 - **Hours:** Monday – Friday 8:00 AM – 5:30 PM; Saturday 9:00 AM – 2:00 PM (scheduled port, KIA, and urgent dispatch support outside standard hours)
 
 ## Five Core Services
-1. **Freight Forwarding, Shipping, Haulage & Courier Delivery** (`/services#freight`)
+1. **Freight Forwarding, Shipping, Haulage & Courier Delivery** (`/services/freight-forwarding`)
    - Sea freight (20ft/40ft FCL and shared LCL/groupage) into Tema Port and air freight into KIA.
    - Nationwide container, flatbed, and box-truck haulage from Tema and Accra to Kumasi, Takoradi, Tamale, Sunyani, Cape Coast, and Ho.
    - Same-day and scheduled commercial courier dispatch across Greater Accra and Tema with signed waybills and photo proof of delivery.
 
-2. **Import/Export & Customs Clearance Assistance** (`/services#customs`)
+2. **Import/Export & Customs Clearance Assistance** (`/services/customs-clearance`)
    - Pre-arrival verification of Commercial Invoices, Packing Lists, Bills of Lading, Air Waybills, and Certificates of Origin 7–10 days before vessel or flight ETA.
    - HS code and ICUMS readiness checks to prevent valuation queries, demurrage, and port rent.
    - Customs clearance arranged through appropriately licensed customs house agents in compliance with GRA Customs procedures.
    - Export documentation assistance for ECOWAS, AfCFTA, and overseas buyers.
 
-3. **Warehousing, Inventory Management, Cargo Handling & Packaging** (`/services#warehousing`)
+3. **Warehousing, Inventory Management, Cargo Handling & Packaging** (`/services/warehousing-fulfilment`)
    - Flexible short- and medium-term commercial storage in the Accra and Tema corridor without long-term warehouse leases.
    - Receiving, bin tracking, cycle counts, container devanning, shrink-wrapping, labelling, and wooden export crating.
    - Daily SME and e-commerce order fulfilment and nationwide dispatch.
 
-4. **Vehicle Fleet & Corporate Travel Management** (`/services#fleet`)
+4. **Vehicle Fleet & Corporate Travel Management** (`/services/corporate-fleet`)
    - Punctual flight-tracked KIA airport executive pickups and drop-offs.
    - Accra business runs, multi-day upcountry project and NGO field transport (Kumasi, Takoradi, Tamale) with vetted drivers.
    - Institutional fleet scheduling, driver oversight, maintenance tracking, and fuel-cost monitoring.
 
-5. **Logistics & Supply Chain Consulting** (`/services#consulting`)
+5. **Logistics & Supply Chain Consulting** (`/services/supply-chain-consulting`)
    - Pre-import landed-cost estimates (CIF, HS duty rates, statutory levies, local port charges, and haulage) before buyers pay overseas suppliers.
    - Logistics spend reviews, SME dispatch workflows, and vendor vetting.
 

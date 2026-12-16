@@ -178,8 +178,8 @@ export function ServiceShowcase({ onQuoteService, onViewAll }) {
               >
                 {active.ctaLabel} <ArrowRight size={15} />
               </button>
-              <button type="button" className="btn btn-outline" onClick={onViewAll}>
-                Full Scope
+              <button type="button" className="btn btn-outline" onClick={() => onViewAll(active.slug)}>
+                Division Page
               </button>
             </div>
           </motion.div>

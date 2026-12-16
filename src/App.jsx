@@ -4,13 +4,16 @@ import {
   ArrowRight,
   ArrowLeft,
   ArrowUp,
+  ArrowUpRight,
   BookOpen,
-  CheckCircle2,
+  ChevronDown,
+  Clock,
   FileText,
   Mail,
   MapPin,
   Menu,
   MessageCircle,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 import {
@@ -36,10 +39,12 @@ import { LandedCostStudio } from './components/LandedCostStudio';
 import { FaqAccordion } from './components/FaqAccordion';
 import { Reveal } from './components/Reveal';
 import { MobileDrawer } from './components/MobileDrawer';
+import { ServicesMegaMenu } from './components/ServicesMegaMenu';
+import { ServiceDetailPage } from './components/ServiceDetailPage';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', href: '/' },
-  { id: 'services', label: 'Services', href: '/services' },
+  { id: 'services', label: 'Services', href: '/services', hasMega: true },
   { id: 'guides', label: 'Ghana Guides', href: '/guides' },
   { id: 'about', label: 'About', href: '/about' },
   { id: 'contact', label: 'Contact', href: '/contact' },
@@ -47,33 +52,91 @@ const NAV_ITEMS = [
 
 function parsePath(pathname) {
   const clean = (pathname || '/').replace(/\/+$/, '') || '/';
-  if (clean === '/services') return { page: 'services', guideId: null };
-  if (clean === '/quote') return { page: 'quote', guideId: null };
-  if (clean === '/about') return { page: 'about', guideId: null };
-  if (clean === '/contact') return { page: 'contact', guideId: null };
-  if (clean === '/guides') return { page: 'guides', guideId: null };
+  if (clean === '/services') return { page: 'services', guideId: null, serviceSlug: null };
+  if (clean.startsWith('/services/')) {
+    const slug = clean.slice('/services/'.length);
+    const match = SERVICES.find((s) => s.slug === slug || s.id === slug);
+    if (match) return { page: 'service-detail', guideId: null, serviceSlug: match.slug };
+    return { page: 'services', guideId: null, serviceSlug: null };
+  }
+  if (clean === '/quote') return { page: 'quote', guideId: null, serviceSlug: null };
+  if (clean === '/about') return { page: 'about', guideId: null, serviceSlug: null };
+  if (clean === '/contact') return { page: 'contact', guideId: null, serviceSlug: null };
+  if (clean === '/guides') return { page: 'guides', guideId: null, serviceSlug: null };
   if (clean.startsWith('/guides/')) {
     const slug = clean.slice('/guides/'.length);
     const exists = GUIDES.some((g) => g.id === slug);
-    return { page: 'guides', guideId: exists ? slug : null };
+    return { page: 'guides', guideId: exists ? slug : null, serviceSlug: null };
   }
-  return { page: 'home', guideId: null };
+  return { page: 'home', guideId: null, serviceSlug: null };
 }
 
-function routePath(page, guideId) {
+function routePath(page, guideId, serviceSlug) {
+  if (page === 'service-detail' && serviceSlug) return `/services/${serviceSlug}`;
   if (page === 'guides' && guideId) return `/guides/${guideId}`;
   return PAGE_SEO[page]?.path || '/';
+}
+
+function PageCinemaHero({ eyebrow, title, accent, lead, image, imageAlt, children, objectPosition }) {
+  return (
+    <section className="subpage-cinema-hero">
+      <div className="svc-hero-bg">
+        <img
+          src={image}
+          alt={imageAlt}
+          fetchPriority="high"
+          decoding="async"
+          className="editorial-img svc-hero-img"
+          style={objectPosition ? { objectPosition } : undefined}
+        />
+        <div className="svc-hero-overlay" />
+        <div className="hero-grain" aria-hidden="true" />
+      </div>
+      <div className="container subpage-cinema-inner">
+        <motion.div
+          className="eyebrow"
+          style={{ color: '#f3b559' }}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+        >
+          {eyebrow}
+        </motion.div>
+        <motion.h1
+          className="subpage-cinema-h1"
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.52, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {title} {accent && <em>{accent}</em>}
+        </motion.h1>
+        {lead && (
+          <motion.p
+            className="subpage-cinema-lead"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.52, delay: 0.09, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {lead}
+          </motion.p>
+        )}
+        {children}
+      </div>
+    </section>
+  );
 }
 
 export function App() {
   const initialRoute =
     typeof window !== 'undefined'
       ? parsePath(window.location.pathname)
-      : { page: 'home', guideId: null };
+      : { page: 'home', guideId: null, serviceSlug: null };
 
   const [page, setPage] = useState(initialRoute.page);
   const [quotePreset, setQuotePreset] = useState('freight');
   const [activeGuideId, setActiveGuideId] = useState(initialRoute.guideId);
+  const [activeServiceSlug, setActiveServiceSlug] = useState(initialRoute.serviceSlug);
+  const [megaOpen, setMegaOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -81,19 +144,30 @@ export function App() {
   const [showFloatingWa, setShowFloatingWa] = useState(false);
   const [heroIdx, setHeroIdx] = useState(0);
   const [heroAutoPlay, setHeroAutoPlay] = useState(true);
+  const [activeModelIdx, setActiveModelIdx] = useState(0);
+  const [accraTime, setAccraTime] = useState('');
 
   const navigate = useCallback((nextPage, opts = {}) => {
     const nextGuideId = nextPage === 'guides' ? opts.guideId || null : null;
+    const nextServiceSlug = nextPage === 'service-detail' ? opts.serviceSlug || SERVICES[0].slug : null;
+
     setPage(nextPage);
     setActiveGuideId(nextGuideId);
+    setActiveServiceSlug(nextServiceSlug);
+    setMegaOpen(false);
     setMobileMenuOpen(false);
+
     if (opts.quoteType) {
       setQuotePreset(opts.quoteType);
     }
 
-    const nextUrl = routePath(nextPage, nextGuideId);
+    const nextUrl = routePath(nextPage, nextGuideId, nextServiceSlug);
     if (typeof window !== 'undefined' && window.location.pathname !== nextUrl) {
-      window.history.pushState({ page: nextPage, guideId: nextGuideId }, '', nextUrl);
+      window.history.pushState(
+        { page: nextPage, guideId: nextGuideId, serviceSlug: nextServiceSlug },
+        '',
+        nextUrl
+      );
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -109,27 +183,65 @@ export function App() {
       const parsed = parsePath(window.location.pathname);
       setPage(parsed.page);
       setActiveGuideId(parsed.guideId);
+      setActiveServiceSlug(parsed.serviceSlug);
+      setMegaOpen(false);
       setMobileMenuOpen(false);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  // Live Accra GMT clock for Contact desk telemetry
+  useEffect(() => {
+    const updateClock = () => {
+      try {
+        const fmt = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Africa/Accra',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(new Date());
+        setAccraTime(`${fmt} GMT`);
+      } catch {
+        setAccraTime('GMT');
+      }
+    };
+    updateClock();
+    const id = window.setInterval(updateClock, 30000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Dynamic SEO title, meta description & canonical URL across all pages + 5 services + 3 guides
   useEffect(() => {
     const activeGuide = activeGuideId ? GUIDES.find((g) => g.id === activeGuideId) : null;
+    const activeService =
+      page === 'service-detail' && activeServiceSlug
+        ? SERVICES.find((s) => s.slug === activeServiceSlug)
+        : null;
+
     const baseSeo = PAGE_SEO[page] || PAGE_SEO.home;
-    const nextTitle = activeGuide
+    const nextTitle = activeService
+      ? activeService.seoTitle
+      : activeGuide
       ? `${activeGuide.title} | Portiva Logistics Consult`
       : baseSeo.title;
-    const nextDesc = activeGuide ? activeGuide.summary : baseSeo.description;
-    const nextCanonical = `${COMPANY_INFO.canonicalBase}${routePath(page, activeGuideId)}`;
+    const nextDesc = activeService
+      ? activeService.seoDescription
+      : activeGuide
+      ? activeGuide.summary
+      : baseSeo.description;
+    const nextCanonical = `${COMPANY_INFO.canonicalBase}${routePath(
+      page,
+      activeGuideId,
+      activeServiceSlug
+    )}`;
 
     document.title = nextTitle;
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) metaDesc.setAttribute('content', nextDesc);
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) canonical.setAttribute('href', nextCanonical);
-  }, [page, activeGuideId]);
+  }, [page, activeGuideId, activeServiceSlug]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -137,11 +249,12 @@ export function App() {
       setScrolled(y > 32);
       const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
       setScrollProgress(Math.min(100, Math.max(0, (y / maxScroll) * 100)));
-      const heroThreshold = page === 'home' ? Math.max(window.innerHeight * 0.85, 620) : 260;
+      const heroThreshold = page === 'home' ? Math.max(window.innerHeight * 0.85, 620) : 340;
       setShowFloatingWa(y > heroThreshold);
     };
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
+        setMegaOpen(false);
         setProfileOpen(false);
         setMobileMenuOpen(false);
       }
@@ -170,18 +283,23 @@ export function App() {
   )}`;
 
   const activeGuide = GUIDES.find((g) => g.id === activeGuideId);
-  const darkHeader = page === 'home' && !scrolled;
+  const activeService =
+    SERVICES.find((s) => s.slug === activeServiceSlug) || SERVICES[0];
+
+  // Dark glass header sits transparently over every cinema hero when at top & mega menu closed
+  const darkHeader = !scrolled && !megaOpen;
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="app-shell">
-        {/* Adaptive Editorial Sticky Glass Header */}
+        {/* Adaptive Editorial Sticky Glass Header with Visual Services Mega Menu */}
         <header className={`site-header ${darkHeader ? 'is-dark-top' : 'is-scrolled'}`}>
           <div className="container header-inner">
             <a
               href="/"
               className="brand-btn"
               onClick={(e) => handleLinkClick(e, 'home')}
+              onMouseEnter={() => setMegaOpen(false)}
               aria-label="Portiva Logistics Consult Home"
             >
               <PortivaMark size={36} light={darkHeader} />
@@ -193,13 +311,49 @@ export function App() {
 
             <nav className="desktop-nav" aria-label="Main navigation">
               {NAV_ITEMS.map((item) => {
-                const isActive = page === item.id;
+                const isServicesActive =
+                  item.id === 'services' && (page === 'services' || page === 'service-detail');
+                const isActive = page === item.id || isServicesActive;
+
+                if (item.hasMega) {
+                  return (
+                    <div
+                      key={item.id}
+                      className="nav-mega-wrap"
+                      onMouseEnter={() => setMegaOpen(true)}
+                    >
+                      <button
+                        type="button"
+                        className={`nav-link nav-mega-trigger ${isActive || megaOpen ? 'active' : ''}`}
+                        aria-expanded={megaOpen}
+                        aria-haspopup="true"
+                        onClick={() => setMegaOpen((v) => !v)}
+                      >
+                        <span>{item.label}</span>
+                        <ChevronDown
+                          size={14}
+                          className={`nav-chevron ${megaOpen ? 'is-open' : ''}`}
+                          aria-hidden="true"
+                        />
+                        {isActive && (
+                          <motion.span
+                            layoutId="header-nav-indicator"
+                            className="nav-active-dot"
+                            transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                          />
+                        )}
+                      </button>
+                    </div>
+                  );
+                }
+
                 return (
                   <a
                     key={item.id}
                     href={item.href}
                     className={`nav-link ${isActive ? 'active' : ''}`}
                     aria-current={isActive ? 'page' : undefined}
+                    onMouseEnter={() => setMegaOpen(false)}
                     onClick={(e) => handleLinkClick(e, item.id)}
                   >
                     <span>{item.label}</span>
@@ -215,7 +369,7 @@ export function App() {
               })}
             </nav>
 
-            <div className="header-actions">
+            <div className="header-actions" onMouseEnter={() => setMegaOpen(false)}>
               <a
                 href={quickWhatsAppUrl}
                 target="_blank"
@@ -258,14 +412,27 @@ export function App() {
             style={{ width: `${scrollProgress}%` }}
             aria-hidden="true"
           />
+
+          {/* Interactive Visual Services Mega Menu */}
+          <ServicesMegaMenu
+            open={megaOpen}
+            activeServiceSlug={page === 'service-detail' ? activeServiceSlug : null}
+            onClose={() => setMegaOpen(false)}
+            onSelectService={(slug) => navigate('service-detail', { serviceSlug: slug })}
+            onViewAllServices={() => navigate('services')}
+            onQuoteService={(preset) => navigate('quote', { quoteType: preset })}
+            onViewGuides={() => navigate('guides')}
+            onOpenProfile={() => setProfileOpen(true)}
+          />
         </header>
 
-        {/* Full-Screen Luxury Dark Maritime Mobile Drawer */}
+        {/* Full-Screen Luxury Dark Maritime Mobile Drawer with Expandable 5 Services */}
         <MobileDrawer
           open={mobileMenuOpen}
           onClose={() => setMobileMenuOpen(false)}
           navItems={NAV_ITEMS}
           activePage={page}
+          activeServiceSlug={page === 'service-detail' ? activeServiceSlug : null}
           onNavigate={(nextPage, opts) => navigate(nextPage, opts)}
           onOpenProfile={() => setProfileOpen(true)}
           whatsappUrl={quickWhatsAppUrl}
@@ -274,7 +441,7 @@ export function App() {
         {/* Smooth Page Transitions */}
         <AnimatePresence mode="wait">
           <motion.div
-            key={`${page}-${activeGuideId || 'root'}`}
+            key={`${page}-${activeServiceSlug || ''}-${activeGuideId || 'root'}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -305,7 +472,6 @@ export function App() {
                   </div>
 
                   <div className="container hero-flagship-inner">
-                    {/* Top Architectural Telemetry Hairline */}
                     <div className="hero-top-telemetry">
                       <span className="hero-coords">
                         <span className="pulse-green" aria-hidden="true" />
@@ -314,7 +480,6 @@ export function App() {
                       <span className="hero-gateway-tag">{HERO_SLIDES[heroIdx].location}</span>
                     </div>
 
-                    {/* Monumental Editorial Display Typography */}
                     <div className="hero-editorial-center">
                       <motion.h1
                         className="hero-monumental-h1"
@@ -358,7 +523,6 @@ export function App() {
                       </motion.div>
                     </div>
 
-                    {/* Full-Width Architectural Command Bar */}
                     <motion.div
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -368,7 +532,6 @@ export function App() {
                     </motion.div>
                   </div>
 
-                  {/* Kinetic Route Marquee */}
                   <div className="marquee-bar" aria-label="Active Ghana and international trade corridors">
                     <div className="marquee-track">
                       {[...MARQUEE_ROUTES, ...MARQUEE_ROUTES].map((route, i) => (
@@ -381,7 +544,7 @@ export function App() {
                   </div>
                 </section>
 
-                {/* CHAPTER 2: EDITORIAL FIVE-DIVISION INDEX (ZERO BOXED CARDS) */}
+                {/* CHAPTER 2: EDITORIAL FIVE-DIVISION INDEX */}
                 <section className="section section-editorial">
                   <div className="container">
                     <Reveal>
@@ -392,8 +555,8 @@ export function App() {
                         </div>
                         <div className="editorial-head-right">
                           <p className="lead">
-                            Explore every division below — from Tema containers and KIA air freight
-                            to Accra storage and executive 4x4 fleets.
+                            Explore every division below — or open its dedicated page for workflows,
+                            capabilities, and instant quoting.
                           </p>
                           <a
                             href="/services"
@@ -401,7 +564,7 @@ export function App() {
                             style={{ marginTop: 12 }}
                             onClick={(e) => handleLinkClick(e, 'services')}
                           >
-                            View Full Services Scope <ArrowRight size={15} />
+                            All 5 Divisions Overview <ArrowRight size={15} />
                           </a>
                         </div>
                       </div>
@@ -410,7 +573,7 @@ export function App() {
                     <Reveal delay={60}>
                       <ServiceShowcase
                         onQuoteService={(preset) => navigate('quote', { quoteType: preset })}
-                        onViewAll={() => navigate('services')}
+                        onViewAll={(slug) => navigate('service-detail', { serviceSlug: slug })}
                       />
                     </Reveal>
                   </div>
@@ -438,7 +601,7 @@ export function App() {
                   </div>
                 </section>
 
-                {/* CHAPTER 4: INTERACTIVE GHANA IMPORTER STUDIO (LANDED COST + READINESS) */}
+                {/* CHAPTER 4: INTERACTIVE GHANA IMPORTER STUDIO */}
                 <section className="section section-subtle">
                   <div className="container">
                     <Reveal>
@@ -554,7 +717,6 @@ export function App() {
                       ))}
                     </div>
 
-                    {/* Verbatim FAQ Accordion (synced with FAQPage JSON-LD) */}
                     <div style={{ marginTop: 76, maxWidth: 900 }}>
                       <Reveal>
                         <div className="eyebrow">FREQUENTLY ASKED QUESTIONS</div>
@@ -614,27 +776,40 @@ export function App() {
               </main>
             )}
 
-            {/* PAGE: SERVICES */}
+            {/* PAGE: DEDICATED INDIVIDUAL SERVICE DETAIL (/services/:slug) */}
+            {page === 'service-detail' && (
+              <ServiceDetailPage
+                service={activeService}
+                onNavigate={(nextPage, opts) => navigate(nextPage, opts)}
+                onQuoteService={(preset) => navigate('quote', { quoteType: preset })}
+              />
+            )}
+
+            {/* PAGE: SERVICES HUB (/services) — VISUAL ASYMMETRIC SHOWCASE */}
             {page === 'services' && (
               <main>
-                <section className="page-banner">
-                  <div className="container">
-                    <div className="eyebrow" style={{ color: '#f3b559' }}>OUR FIVE SERVICES</div>
-                    <h1>Practical logistics across Accra, Tema Port, KIA & all 16 regions.</h1>
-                    <p>
-                      Engage Portiva for a single shipment or bring freight, ICUMS preparation,
-                      storage, haulage, and corporate fleet under one coordinator.
-                    </p>
-                  </div>
-                </section>
+                <PageCinemaHero
+                  eyebrow="FIVE CORE DIVISIONS • ACCRA, TEMA & KIA"
+                  title="Five specialised operations."
+                  accent="One accountable desk."
+                  lead="Engage Portiva for a single shipment or bring freight, ICUMS prep, warehousing, haulage, and corporate fleet under one coordinator."
+                  image="/images/optimized/tema-port-container-vessel.webp"
+                  imageAlt="Container vessel arriving at berth alongside yellow gantry cranes"
+                />
 
                 <section className="section">
                   <div className="container">
-                    {SERVICES.map((svc) => (
-                      <article className="service-detail-card" id={svc.id} key={svc.id}>
-                        <div className="service-detail-media-row">
-                          <div className="service-detail-media-col">
-                            <div className="service-detail-img">
+                    <div className="services-hub-stack">
+                      {SERVICES.map((svc, idx) => (
+                        <Reveal key={svc.id} delay={idx * 50}>
+                          <article className={`hub-showcase-row ${idx % 2 === 1 ? 'is-flipped' : ''}`}>
+                            <a
+                              href={`/services/${svc.slug}`}
+                              className="hub-showcase-media"
+                              onClick={(e) =>
+                                handleLinkClick(e, 'service-detail', { serviceSlug: svc.slug })
+                              }
+                            >
                               <img
                                 src={svc.image}
                                 alt={svc.imageAlt}
@@ -642,75 +817,73 @@ export function App() {
                                 decoding="async"
                                 className="editorial-img"
                               />
-                            </div>
-                            {svc.gallery && svc.gallery.length > 1 && (
-                              <div className="service-mini-strip">
-                                {svc.gallery.slice(1).map((img) => (
-                                  <img
-                                    key={img.src}
-                                    src={img.src}
-                                    alt={img.alt}
-                                    loading="lazy"
-                                    decoding="async"
-                                    className="editorial-img"
-                                  />
+                              <div className="hub-showcase-scrim" />
+                              <span className="hub-showcase-num">{svc.code}</span>
+                              <span className="hub-showcase-open" aria-hidden="true">
+                                <ArrowUpRight size={18} />
+                              </span>
+                            </a>
+
+                            <div className="hub-showcase-body">
+                              <div className="card-tag">
+                                DIVISION {svc.code} • {svc.badge}
+                              </div>
+                              <h2>{svc.title}</h2>
+                              <p className="hub-showcase-summary">{svc.summary}</p>
+
+                              <div className="hub-cap-pills">
+                                {(svc.capabilities || []).map((c) => (
+                                  <span key={c.title} className="hub-cap-pill">
+                                    {c.title}
+                                  </span>
                                 ))}
                               </div>
-                            )}
-                          </div>
-                          <div className="service-detail-inner">
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                              <span className="service-code">
-                                SERVICE {svc.code} • {svc.badge}
-                              </span>
-                              <span style={{ fontSize: '0.82rem', color: 'var(--ink-500)', fontWeight: 600 }}>
-                                {svc.metricValue}
-                              </span>
+
+                              <div className="hub-showcase-actions">
+                                <a
+                                  href={`/services/${svc.slug}`}
+                                  className="btn btn-primary"
+                                  onClick={(e) =>
+                                    handleLinkClick(e, 'service-detail', { serviceSlug: svc.slug })
+                                  }
+                                >
+                                  Explore Division <ArrowRight size={15} />
+                                </a>
+                                <button
+                                  type="button"
+                                  className="btn btn-outline"
+                                  onClick={() => navigate('quote', { quoteType: svc.quotePreset })}
+                                >
+                                  Quick Quote
+                                </button>
+                              </div>
                             </div>
-                            <h2>{svc.title}</h2>
-                            <p style={{ margin: '0 0 16px', color: 'var(--ink-700)' }}>{svc.summary}</p>
-                            <ul className="check-list" style={{ marginTop: 0 }}>
-                              {svc.deliverables.map((d) => (
-                                <li key={d}>
-                                  <CheckCircle2 size={16} className="check-icon" aria-hidden="true" />
-                                  <span>{d}</span>
-                                </li>
-                              ))}
-                            </ul>
-                            <div className="service-detail-foot">
-                              <span style={{ fontSize: '0.84rem', color: 'var(--ink-500)' }}>
-                                <strong>Ideal for:</strong> {svc.idealFor}
-                              </span>
-                              <a
-                                href="/quote"
-                                className="btn btn-primary btn-sm"
-                                onClick={(e) => handleLinkClick(e, 'quote', { quoteType: svc.quotePreset })}
-                              >
-                                {svc.ctaLabel} <ArrowRight size={14} />
-                              </a>
-                            </div>
-                          </div>
-                        </div>
-                      </article>
-                    ))}
+                          </article>
+                        </Reveal>
+                      ))}
+                    </div>
                   </div>
                 </section>
               </main>
             )}
 
-            {/* PAGE: QUOTE BUILDER */}
+            {/* PAGE: QUOTE BUILDER (/quote) */}
             {page === 'quote' && (
               <main>
-                <section className="page-banner">
-                  <div className="container">
-                    <div className="eyebrow" style={{ color: '#f3b559' }}>SMART QUOTE BUILDER</div>
-                    <h1>Tell us what you are moving. Get itemised figures.</h1>
-                    <p>
-                      Statutory GRA duties, terminal fees, haulage, and Portiva’s service fee are
-                      always separated clearly before work begins.
-                    </p>
+                <PageCinemaHero
+                  eyebrow="SMART QUOTE STUDIO • ITEMISED CEDI BREAKDOWN"
+                  title="Tell us what you are moving."
+                  accent="Get straight figures."
+                  lead="Statutory GRA duties, terminal fees, haulage, and Portiva’s service fee always sit on separate lines in writing."
+                  image="/images/optimized/hero-kia-air-cargo.webp"
+                  imageAlt="Wide-body cargo aircraft on tarmac at dusk with staged freight pallets"
+                >
+                  <div className="subpage-hero-pills">
+                    <span>GRA Duties Separated</span>
+                    <span>Instant PTV-Q Reference</span>
+                    <span>1-Tap WhatsApp & Email</span>
                   </div>
-                </section>
+                </PageCinemaHero>
 
                 <section className="section">
                   <div className="container">
@@ -720,20 +893,21 @@ export function App() {
               </main>
             )}
 
-            {/* PAGE: GHANA GUIDES */}
+            {/* PAGE: GHANA GUIDES (/guides & /guides/:slug) */}
             {page === 'guides' && (
               <main>
-                <section className="page-banner">
-                  <div className="container">
-                    <div className="eyebrow" style={{ color: '#f3b559' }}>GHANA LOGISTICS GUIDES</div>
-                    <h1>{activeGuide ? activeGuide.title : 'Field notes from Accra, Tema Port & KIA.'}</h1>
-                    <p>
-                      {activeGuide
-                        ? activeGuide.summary
-                        : 'Plain-English guidance for importers and SMEs on avoiding demurrage, checking documents, and modelling landed cost.'}
-                    </p>
-                  </div>
-                </section>
+                <PageCinemaHero
+                  eyebrow={activeGuide ? `${activeGuide.category} • ${activeGuide.readTime}` : 'GHANA IMPORT & CORRIDOR GUIDES'}
+                  title={activeGuide ? activeGuide.title : 'Field notes from Accra,'}
+                  accent={activeGuide ? null : 'Tema Port & KIA.'}
+                  lead={
+                    activeGuide
+                      ? activeGuide.summary
+                      : 'Plain-English checks to stop avoidable demurrage, read port charges clearly, and calculate true landed cost.'
+                  }
+                  image={activeGuide ? activeGuide.image : '/images/optimized/tema-port-aerial-berth.webp'}
+                  imageAlt={activeGuide ? activeGuide.imageAlt : 'Aerial view of container vessel berthed beneath gantry cranes'}
+                />
 
                 <section className="section">
                   <div className="container">
@@ -742,38 +916,22 @@ export function App() {
                         <a
                           href="/guides"
                           className="text-link-btn"
-                          style={{ marginBottom: 20 }}
+                          style={{ marginBottom: 24 }}
                           onClick={(e) => handleLinkClick(e, 'guides')}
                         >
                           <ArrowLeft size={15} /> Back to All Guides
                         </a>
 
-                        <div className="guide-article-hero">
-                          <img
-                            src={activeGuide.image}
-                            alt={activeGuide.imageAlt}
-                            loading="eager"
-                            decoding="async"
-                            className="editorial-img"
-                          />
-                        </div>
-
-                        <div className="card-tag">
-                          {activeGuide.category} • {activeGuide.readTime}
-                        </div>
-                        <h2 className="guide-article-title">{activeGuide.title}</h2>
-                        <p className="lead" style={{ marginBottom: 24 }}>{activeGuide.summary}</p>
-
                         {activeGuide.sections.map((sec) => (
-                          <section key={sec.heading}>
-                            <h3>{sec.heading}</h3>
-                            <p style={{ color: 'var(--ink-700)', margin: '0 0 14px' }}>{sec.text}</p>
+                          <section key={sec.heading} className="guide-sec-block">
+                            <h2>{sec.heading}</h2>
+                            <p>{sec.text}</p>
                           </section>
                         ))}
 
                         <div className="guide-takeaway">
                           <div style={{ fontWeight: 700, color: 'var(--navy-900)', marginBottom: 6 }}>
-                            Need a pre-shipment check?
+                            Have a supplier preparing to ship?
                           </div>
                           <p style={{ margin: '0 0 14px', fontSize: '0.94rem', color: 'var(--ink-700)' }}>
                             {activeGuide.takeaway}
@@ -783,43 +941,81 @@ export function App() {
                             className="btn btn-primary btn-sm"
                             onClick={(e) => handleLinkClick(e, 'quote', { quoteType: 'customs' })}
                           >
-                            Send Documents for Review <ArrowRight size={14} />
+                            Send Draft Papers for Pre-Check <ArrowRight size={14} />
                           </a>
                         </div>
                       </article>
                     ) : (
-                      <div className="grid-3" style={{ marginTop: 0 }}>
-                        {GUIDES.map((g) => (
-                          <article className="guide-card has-media" key={g.id}>
-                            <div className="guide-card-media">
+                      <div className="guides-editorial-layout">
+                        {/* Featured Lead Guide */}
+                        <Reveal>
+                          <article className="guide-featured-card">
+                            <a
+                              href={`/guides/${GUIDES[0].id}`}
+                              className="guide-featured-media"
+                              onClick={(e) => handleLinkClick(e, 'guides', { guideId: GUIDES[0].id })}
+                            >
                               <img
-                                src={g.image}
-                                alt={g.imageAlt}
-                                loading="lazy"
+                                src={GUIDES[0].image}
+                                alt={GUIDES[0].imageAlt}
+                                loading="eager"
                                 decoding="async"
                                 className="editorial-img"
                               />
-                              <span className="guide-card-badge">{g.readTime}</span>
-                            </div>
-                            <div className="guide-card-body">
-                              <div>
-                                <div className="card-tag">{g.category}</div>
-                                <h2>{g.title}</h2>
-                                <p>{g.summary}</p>
-                              </div>
-                              <div className="guide-card-foot">
-                                <a
-                                  href={`/guides/${g.id}`}
-                                  className="text-link-btn"
-                                  onClick={(e) => handleLinkClick(e, 'guides', { guideId: g.id })}
-                                >
-                                  <BookOpen size={15} aria-hidden="true" /> Read Full Guide{' '}
-                                  <ArrowRight size={14} />
-                                </a>
-                              </div>
+                              <span className="guide-card-badge">{GUIDES[0].readTime}</span>
+                            </a>
+                            <div className="guide-featured-body">
+                              <div className="card-tag">FEATURED GUIDE • {GUIDES[0].category}</div>
+                              <h2>{GUIDES[0].title}</h2>
+                              <p>{GUIDES[0].summary}</p>
+                              <a
+                                href={`/guides/${GUIDES[0].id}`}
+                                className="btn btn-primary btn-sm"
+                                style={{ alignSelf: 'flex-start', marginTop: 18 }}
+                                onClick={(e) => handleLinkClick(e, 'guides', { guideId: GUIDES[0].id })}
+                              >
+                                Read Featured Guide <ArrowRight size={14} />
+                              </a>
                             </div>
                           </article>
-                        ))}
+                        </Reveal>
+
+                        {/* Secondary Guides Deck */}
+                        <div className="grid-2" style={{ marginTop: 28 }}>
+                          {GUIDES.slice(1).map((g, idx) => (
+                            <Reveal key={g.id} delay={idx * 70}>
+                              <article className="guide-card has-media" style={{ height: '100%' }}>
+                                <div className="guide-card-media">
+                                  <img
+                                    src={g.image}
+                                    alt={g.imageAlt}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="editorial-img"
+                                  />
+                                  <span className="guide-card-badge">{g.readTime}</span>
+                                </div>
+                                <div className="guide-card-body">
+                                  <div>
+                                    <div className="card-tag">{g.category}</div>
+                                    <h2>{g.title}</h2>
+                                    <p>{g.summary}</p>
+                                  </div>
+                                  <div className="guide-card-foot">
+                                    <a
+                                      href={`/guides/${g.id}`}
+                                      className="text-link-btn"
+                                      onClick={(e) => handleLinkClick(e, 'guides', { guideId: g.id })}
+                                    >
+                                      <BookOpen size={15} aria-hidden="true" /> Read Full Guide{' '}
+                                      <ArrowRight size={14} />
+                                    </a>
+                                  </div>
+                                </div>
+                              </article>
+                            </Reveal>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -827,166 +1023,261 @@ export function App() {
               </main>
             )}
 
-            {/* PAGE: ABOUT & STANDARDS */}
+            {/* PAGE: ABOUT & STANDARDS (/about) — VISUAL EDITORIAL MANIFESTO */}
             {page === 'about' && (
               <main>
-                <section className="page-banner">
+                <PageCinemaHero
+                  eyebrow="ABOUT PORTIVA LOGISTICS CONSULT • ACCRA, GHANA"
+                  title="A focused Accra team"
+                  accent="built to fix the basics."
+                  lead="Single-coordinator accountability paired with appropriately licensed partners across Ghana’s ports, warehouses, and highways."
+                  image="/images/optimized/tema-port-yard-coordinator.webp"
+                  imageAlt="Port operations coordinator checking container release on laptop beside reach stacker"
+                  objectPosition="center 22%"
+                />
+
+                {/* Editorial Split: Vision/Mission + Visual Duo Portrait */}
+                <section className="section">
                   <div className="container">
-                    <div className="eyebrow" style={{ color: '#f3b559' }}>ABOUT PORTIVA LOGISTICS CONSULT</div>
-                    <h1>An Accra team built to get the basics right.</h1>
-                    <p>
-                      Direct single-coordinator ownership paired with appropriately licensed
-                      partners across Ghana’s ports, warehouses, and highways.
-                    </p>
+                    <div className="about-manifesto-grid">
+                      <Reveal>
+                        <div className="about-manifesto-copy">
+                          <div className="eyebrow">WHY WE EXIST</div>
+                          <h2 className="editorial-h2" style={{ marginBottom: 18 }}>
+                            Good logistics does not need big slogans. It needs discipline before
+                            the ship docks.
+                          </h2>
+                          <div className="about-vm-stack">
+                            <div className="about-vm-row">
+                              <span className="about-vm-label">VISION</span>
+                              <p>
+                                To be the firm Ghanaian businesses, importers, and institutions
+                                call first when cargo, storage, or corporate travel simply has to
+                                run right across Ghana and ECOWAS.
+                              </p>
+                            </div>
+                            <div className="about-vm-row">
+                              <span className="about-vm-label">MISSION</span>
+                              <p>
+                                Removing guesswork, avoidable demurrage, and bundled fees through
+                                early paper audits, itemised cedi quotes, and one coordinator who
+                                owns your file.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </Reveal>
+
+                      <Reveal delay={80}>
+                        <div className="about-duo-collage">
+                          <figure className="about-duo-main">
+                            <img
+                              src="/images/optimized/accra-freight-coordinator.webp"
+                              alt="Portiva field coordinator managing container yard dispatch in Ghana"
+                              loading="lazy"
+                              decoding="async"
+                              className="editorial-img"
+                              style={{ objectPosition: 'center 18%' }}
+                            />
+                          </figure>
+                          <figure className="about-duo-inset">
+                            <img
+                              src="/images/optimized/accra-warehouse-inventory-audit.webp"
+                              alt="Warehouse supervisors checking inventory records on tablet"
+                              loading="lazy"
+                              decoding="async"
+                              className="editorial-img"
+                              style={{ objectPosition: 'center 20%' }}
+                            />
+                            <figcaption>ACCRA • TEMA • KIA FIELD COORDINATION</figcaption>
+                          </figure>
+                        </div>
+                      </Reveal>
+                    </div>
                   </div>
                 </section>
 
-                <section className="section">
+                {/* Dark Maritime 5 Operating Rules */}
+                <section className="section section-navy">
                   <div className="container">
-                    <div className="grid-2" style={{ marginTop: 0 }}>
-                      <div className="card">
-                        <div className="card-tag">OUR VISION</div>
-                        <h2>Where we are heading</h2>
-                        <p>
-                          To be the logistics firm Ghanaian businesses, importers, and institutions
-                          call first when cargo, warehousing, or corporate travel must run cleanly
-                          across Ghana and ECOWAS corridors.
+                    <Reveal>
+                      <div className="editorial-section-head is-dark">
+                        <div>
+                          <div className="eyebrow">FIVE OPERATING STANDARDS</div>
+                          <h2 className="editorial-h2">Five rules you can hold us to.</h2>
+                        </div>
+                        <p className="lead">
+                          Applied to every container, warehouse pallet, and KIA executive pickup.
                         </p>
                       </div>
-                      <div className="card">
-                        <div className="card-tag">OUR MISSION</div>
-                        <h2>What we focus on daily</h2>
-                        <p>
-                          Removing guesswork, avoidable demurrage, and hidden fees through early
-                          document checks, itemised cedi quotes, and direct follow-through.
-                        </p>
-                      </div>
-                    </div>
+                    </Reveal>
 
-                    <div style={{ marginTop: 52 }}>
-                      <div className="eyebrow">FIVE OPERATING STANDARDS</div>
-                      <h2 className="section-h2">How every assignment runs.</h2>
-                      <div className="grid-3">
-                        {PRINCIPLES.map((p, idx) => (
-                          <div className="card hover-lift" key={p.title}>
-                            <div className="card-tag">RULE 0{idx + 1}</div>
+                    <div className="about-rules-grid">
+                      {PRINCIPLES.map((p, idx) => (
+                        <Reveal key={p.title} delay={idx * 55}>
+                          <div className="about-rule-card">
+                            <span className="about-rule-num">0{idx + 1}</span>
                             <h3>{p.title}</h3>
                             <p>{p.body}</p>
                           </div>
-                        ))}
-                      </div>
+                        </Reveal>
+                      ))}
                     </div>
+                  </div>
+                </section>
 
-                    <div style={{ marginTop: 52 }}>
-                      <div className="eyebrow">ENGAGEMENT MODELS</div>
-                      <h2 className="section-h2">Flexible terms built around your operations.</h2>
-                      <div className="grid-2">
-                        {ENGAGEMENT_MODELS.map((m) => (
-                          <div className="card" key={m.name}>
+                {/* Interactive Engagement Models + Compliance Seal */}
+                <section className="section section-subtle">
+                  <div className="container">
+                    <Reveal>
+                      <div className="editorial-section-head">
+                        <div>
+                          <div className="eyebrow">WORKING ARRANGEMENTS</div>
+                          <h2 className="editorial-h2">Terms built around your cash flow.</h2>
+                        </div>
+                        <div className="sector-pills" style={{ marginTop: 0 }}>
+                          {CLIENT_SECTORS.slice(0, 5).map((s) => (
+                            <span className="sector-pill" key={s}>
+                              {s}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </Reveal>
+
+                    <div className="about-models-grid">
+                      {ENGAGEMENT_MODELS.map((m, idx) => {
+                        const isActive = idx === activeModelIdx;
+                        return (
+                          <button
+                            key={m.name}
+                            type="button"
+                            className={`about-model-card ${isActive ? 'is-active' : ''}`}
+                            onClick={() => setActiveModelIdx(idx)}
+                            onMouseEnter={() => setActiveModelIdx(idx)}
+                          >
+                            <span className="about-model-idx">MODEL 0{idx + 1}</span>
                             <h3>{m.name}</h3>
-                            <p style={{ marginBottom: 6 }}>
-                              <strong>Best for:</strong> {m.bestFor}
-                            </p>
-                            <p>{m.detail}</p>
+                            <p className="about-model-best">{m.bestFor}</p>
+                            <p className="about-model-detail">{m.detail}</p>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Regulatory Honesty & Compliance Seal */}
+                    <Reveal delay={70}>
+                      <div className="compliance-seal-band">
+                        <div className="compliance-seal-left">
+                          <div className="compliance-badge">
+                            <ShieldCheck size={18} aria-hidden="true" /> ORC • GRA ICUMS • GHANA SHIPPERS’ AUTHORITY
                           </div>
-                        ))}
+                          <h3>Transparent about how we operate in Ghana.</h3>
+                          <p>
+                            Where specialised regulatory licensing is required — such as customs
+                            house agency or heavy haulage — Portiva works strictly through
+                            appropriately licensed and authorised partners while keeping single-point
+                            accountability to you.
+                          </p>
+                        </div>
+                        <div className="compliance-seal-actions">
+                          <button
+                            type="button"
+                            className="btn btn-amber"
+                            onClick={() => setProfileOpen(true)}
+                          >
+                            <FileText size={16} aria-hidden="true" /> Company Profile (PDF)
+                          </button>
+                          <a
+                            href="/quote"
+                            className="btn btn-outline-light"
+                            onClick={(e) => handleLinkClick(e, 'quote')}
+                          >
+                            Request Quote <ArrowRight size={15} />
+                          </a>
+                        </div>
                       </div>
-                    </div>
-
-                    <div style={{ marginTop: 52 }}>
-                      <div className="eyebrow">SECTORS SERVED</div>
-                      <h2 className="section-h2">Commercial, institutional, and diaspora clients.</h2>
-                      <div className="sector-pills">
-                        {CLIENT_SECTORS.map((s) => (
-                          <span className="sector-pill" key={s}>
-                            {s}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="card" style={{ marginTop: 48, background: 'var(--bg-subtle)' }}>
-                      <div className="eyebrow">COMPLIANCE & LICENSED PARTNERS</div>
-                      <h2 className="section-h2">Clear about how we operate in Ghana.</h2>
-                      <p className="lead" style={{ maxWidth: '72ch' }}>
-                        Portiva Logistics Consult operates in line with Ghana’s Office of the
-                        Registrar of Companies (ORC), Ghana Revenue Authority (GRA) tax and ICUMS
-                        customs procedures, and Ghana Shippers’ Authority guidelines. Where
-                        specialised regulatory authorisation is required — such as customs house
-                        agency or specialised heavy haulage — we work strictly through appropriately
-                        licensed and authorised partners while maintaining direct accountability to
-                        you.
-                      </p>
-                      <div style={{ marginTop: 22 }}>
-                        <button type="button" className="btn btn-primary" onClick={() => setProfileOpen(true)}>
-                          <FileText size={16} aria-hidden="true" /> Printable Company Profile (PDF)
-                        </button>
-                      </div>
-                    </div>
+                    </Reveal>
                   </div>
                 </section>
               </main>
             )}
 
-            {/* PAGE: CONTACT */}
+            {/* PAGE: CONTACT (/contact) — LIVE ACCRA DESK */}
             {page === 'contact' && (
               <main>
-                <section className="page-banner">
-                  <div className="container">
-                    <div className="eyebrow" style={{ color: '#f3b559' }}>ACCRA OPERATIONS DESK</div>
-                    <h1>Speak directly with a coordinator in Accra.</h1>
-                    <p>
-                      Share your shipping papers, upcountry haulage route, or KIA travel schedule
-                      for a clear itemised breakdown.
-                    </p>
+                <PageCinemaHero
+                  eyebrow="ACCRA OPERATIONS DESK • DIRECT COORDINATOR"
+                  title="Speak directly with"
+                  accent="our desk in Accra."
+                  lead="Send draft shipping papers, an upcountry haulage route, or a KIA flight schedule for an itemised cedi quote."
+                  image="/images/optimized/accra-customs-desk-support.webp"
+                  imageAlt="Accra logistics support coordinator assisting importers at desk"
+                  objectPosition="center 22%"
+                >
+                  <div className="subpage-hero-pills">
+                    <span>
+                      <Clock size={13} style={{ verticalAlign: '-2px', marginRight: 5 }} />
+                      Accra Local Time: {accraTime || 'GMT'}
+                    </span>
+                    <span>{COMPANY_INFO.hoursWeekday}</span>
                   </div>
-                </section>
+                </PageCinemaHero>
 
                 <section className="section">
                   <div className="container">
-                    <div className="grid-3" style={{ marginTop: 0 }}>
-                      <div className="card">
-                        <div className="card-tag">PHONE & WHATSAPP</div>
-                        <h2>{COMPANY_INFO.phoneDisplay}</h2>
-                        <p style={{ marginBottom: 16 }}>
-                          Fastest way to send a Commercial Invoice, Packing List, or dispatch brief.
-                        </p>
-                        <a href={quickWhatsAppUrl} target="_blank" rel="noreferrer" className="btn btn-whatsapp btn-sm">
-                          <MessageCircle size={15} aria-hidden="true" /> Message on WhatsApp
-                        </a>
-                      </div>
+                    <div className="contact-channels-grid">
+                      <a
+                        href={quickWhatsAppUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="contact-channel-card is-wa"
+                      >
+                        <div className="contact-ch-top">
+                          <span className="card-tag" style={{ margin: 0 }}>01 / FASTEST CHANNEL</span>
+                          <ArrowUpRight size={18} />
+                        </div>
+                        <h2>WhatsApp Accra Desk</h2>
+                        <p>Share invoices, packing lists, or urgent dispatch briefs in one tap.</p>
+                        <span className="contact-ch-cta">{COMPANY_INFO.phoneDisplay} →</span>
+                      </a>
 
-                      <div className="card">
-                        <div className="card-tag">EMAIL</div>
-                        <h2 style={{ wordBreak: 'break-word', fontSize: '1.22rem' }}>{COMPANY_INFO.email}</h2>
-                        <p style={{ marginBottom: 16 }}>
-                          For formal quotes, corporate vendor onboarding, and monthly account terms.
-                        </p>
-                        <a href={`mailto:${COMPANY_INFO.email}`} className="btn btn-outline btn-sm">
-                          <Mail size={15} aria-hidden="true" /> Send Email
-                        </a>
-                      </div>
+                      <a
+                        href={`mailto:${COMPANY_INFO.email}`}
+                        className="contact-channel-card"
+                      >
+                        <div className="contact-ch-top">
+                          <span className="card-tag" style={{ margin: 0 }}>02 / FORMAL QUOTES & RFPs</span>
+                          <Mail size={18} />
+                        </div>
+                        <h2 style={{ wordBreak: 'break-word' }}>{COMPANY_INFO.email}</h2>
+                        <p>Vendor onboarding, monthly retainers, and corporate tender packs.</p>
+                        <span className="contact-ch-cta">Open Email Client →</span>
+                      </a>
 
-                      <div className="card">
-                        <div className="card-tag">HEAD OFFICE & HOURS</div>
+                      <div className="contact-channel-card">
+                        <div className="contact-ch-top">
+                          <span className="card-tag" style={{ margin: 0 }}>03 / HEAD OFFICE</span>
+                          <MapPin size={18} />
+                        </div>
                         <h2>Accra, Ghana</h2>
-                        <p style={{ marginBottom: 8 }}>
-                          <MapPin size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }} aria-hidden="true" />
-                          {COMPANY_INFO.address} • GPS: {COMPANY_INFO.digitalAddress}
+                        <p>
+                          {COMPANY_INFO.address} • GhanaPostGPS: {COMPANY_INFO.digitalAddress}
                         </p>
-                        <p style={{ fontSize: '0.86rem' }}>
-                          {COMPANY_INFO.hoursWeekday}
-                          <br />
-                          {COMPANY_INFO.hoursSaturday}
-                        </p>
+                        <span className="contact-ch-cta">{COMPANY_INFO.hoursSaturday}</span>
                       </div>
                     </div>
 
-                    <div style={{ marginTop: 48 }}>
-                      <h2 className="section-h2">Build a structured quote brief</h2>
-                      <p className="lead" style={{ marginBottom: 26 }}>
-                        Generate a reference code and send your request in one tap.
-                      </p>
+                    <div style={{ marginTop: 64 }}>
+                      <div className="editorial-section-head">
+                        <div>
+                          <div className="eyebrow">STRUCTURED BRIEF</div>
+                          <h2 className="editorial-h2">Or build an itemised quote brief right now.</h2>
+                        </div>
+                        <p className="lead">
+                          Generates an instant reference code ready to send via WhatsApp or email.
+                        </p>
+                      </div>
                       <QuoteBuilder initialType={quotePreset} />
                     </div>
                   </div>
@@ -1034,13 +1325,15 @@ export function App() {
               </div>
 
               <div>
-                <h3 className="footer-heading">Services</h3>
+                <h3 className="footer-heading">Five Divisions</h3>
                 <ul className="footer-links">
                   {SERVICES.map((svc) => (
                     <li key={svc.id}>
                       <a
-                        href={`/services#${svc.id}`}
-                        onClick={(e) => handleLinkClick(e, 'quote', { quoteType: svc.quotePreset })}
+                        href={`/services/${svc.slug}`}
+                        onClick={(e) =>
+                          handleLinkClick(e, 'service-detail', { serviceSlug: svc.slug })
+                        }
                       >
                         {svc.shortTitle}
                       </a>

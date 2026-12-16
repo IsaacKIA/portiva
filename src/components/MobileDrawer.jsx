@@ -1,7 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, FileText, MapPin, MessageCircle, Phone, X } from 'lucide-react';
-import { COMPANY_INFO } from '../data/content';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowRight, ChevronDown, FileText, MapPin, MessageCircle, Phone, X } from 'lucide-react';
+import { COMPANY_INFO, SERVICES } from '../data/content';
 import { PortivaMark } from './Logo';
 
 export function MobileDrawer({
@@ -9,11 +10,13 @@ export function MobileDrawer({
   onClose,
   navItems,
   activePage,
+  activeServiceSlug,
   onNavigate,
   onOpenProfile,
   whatsappUrl,
 }) {
   const closeRef = useRef(null);
+  const [servicesExpanded, setServicesExpanded] = useState(true);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -65,7 +68,79 @@ export function MobileDrawer({
 
         <nav className="drawer-nav" aria-label="Mobile navigation">
           {navItems.map((item, idx) => {
-            const isActive = activePage === item.id;
+            const isActive =
+              activePage === item.id || (item.id === 'services' && activePage === 'service-detail');
+
+            if (item.id === 'services') {
+              return (
+                <div key="services" className="drawer-services-group">
+                  <div className={`drawer-nav-item ${isActive ? 'is-active' : ''}`}>
+                    <a
+                      href="/services"
+                      className="drawer-services-main"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate('services');
+                      }}
+                    >
+                      <span className="drawer-nav-num">0{idx + 1}</span>
+                      <span className="drawer-nav-label">{item.label}</span>
+                    </a>
+                    <button
+                      type="button"
+                      className={`drawer-expand-btn ${servicesExpanded ? 'is-open' : ''}`}
+                      aria-expanded={servicesExpanded}
+                      aria-label="Toggle five service pages"
+                      onClick={() => setServicesExpanded((v) => !v)}
+                    >
+                      <ChevronDown size={18} />
+                    </button>
+                  </div>
+
+                  <AnimatePresence initial={false}>
+                    {servicesExpanded && (
+                      <motion.div
+                        className="drawer-sublist"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      >
+                        {SERVICES.map((svc) => {
+                          const isSubActive = activeServiceSlug === svc.slug;
+                          return (
+                            <a
+                              key={svc.slug}
+                              href={`/services/${svc.slug}`}
+                              className={`drawer-sublink ${isSubActive ? 'is-active' : ''}`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                onNavigate('service-detail', { serviceSlug: svc.slug });
+                              }}
+                            >
+                              <span className="drawer-subnum">{svc.code}</span>
+                              <span>{svc.shortTitle}</span>
+                              <ArrowRight size={13} className="drawer-subarrow" aria-hidden="true" />
+                            </a>
+                          );
+                        })}
+                        <a
+                          href="/services"
+                          className="drawer-sublink is-all"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate('services');
+                          }}
+                        >
+                          <span>View All 5 Services Overview →</span>
+                        </a>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            }
+
             return (
               <a
                 key={item.id}
