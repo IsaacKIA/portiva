@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, BookOpen, FileText, Layers } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Calculator, FileText, Layers } from 'lucide-react';
 import { SERVICES } from '../data/content';
 
 export function ServicesMegaMenu({
@@ -10,6 +10,7 @@ export function ServicesMegaMenu({
   onSelectService,
   onViewAllServices,
   onQuoteService,
+  onViewTools,
   onViewGuides,
   onOpenProfile,
 }) {
@@ -55,7 +56,7 @@ export function ServicesMegaMenu({
               <div className="mega-grid">
                 {/* Left: Interactive 5-Division Selector */}
                 <div className="mega-list">
-                  <div className="mega-col-label">FIVE SPECIALISED DIVISIONS</div>
+                  <div className="mega-col-label">Core Logistics Services</div>
                   {SERVICES.map((svc) => {
                     const isHovered = svc.id === preview.id;
                     const isCurrent = svc.slug === activeServiceSlug;
@@ -106,9 +107,7 @@ export function ServicesMegaMenu({
                       />
                     </AnimatePresence>
                     <div className="mega-preview-scrim" />
-                    <div className="mega-preview-tag">
-                      DIVISION {preview.code} • {preview.badge}
-                    </div>
+                    <div className="mega-preview-tag">{preview.badge}</div>
                   </div>
 
                   <div className="mega-preview-content">
@@ -153,6 +152,18 @@ export function ServicesMegaMenu({
                   <Layers size={14} aria-hidden="true" /> All 5 Divisions Overview <ArrowRight size={13} />
                 </a>
                 <div className="mega-footer-right">
+                  {onViewTools && (
+                    <a
+                      href="/tools"
+                      className="mega-footer-link is-muted"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onViewTools();
+                      }}
+                    >
+                      <Calculator size={14} aria-hidden="true" /> Landed-Cost & ICUMS Tools
+                    </a>
+                  )}
                   <a
                     href="/guides"
                     className="mega-footer-link is-muted"

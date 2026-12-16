@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, ChevronDown, FileText, MapPin, MessageCircle, Phone, X } from 'lucide-react';
-import { COMPANY_INFO, SERVICES } from '../data/content';
+import { ArrowRight, ChevronDown, FileText, Mail, MapPin, MessageCircle, X } from 'lucide-react';
+import { COMPANY_INFO, SERVICES, hasLiveWhatsApp } from '../data/content';
 import { PortivaMark } from './Logo';
 
 export function MobileDrawer({
@@ -175,12 +175,20 @@ export function MobileDrawer({
           <div className="drawer-action-row">
             <a
               href={whatsappUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-whatsapp btn-sm"
+              target={hasLiveWhatsApp() ? '_blank' : undefined}
+              rel={hasLiveWhatsApp() ? 'noreferrer' : undefined}
+              className={`btn ${hasLiveWhatsApp() ? 'btn-whatsapp' : 'btn-outline-light'} btn-sm`}
               style={{ flex: 1 }}
             >
-              <MessageCircle size={15} aria-hidden="true" /> WhatsApp
+              {hasLiveWhatsApp() ? (
+                <>
+                  <MessageCircle size={15} aria-hidden="true" /> WhatsApp
+                </>
+              ) : (
+                <>
+                  <Mail size={15} aria-hidden="true" /> Email Desk
+                </>
+              )}
             </a>
             <button
               type="button"
@@ -198,16 +206,14 @@ export function MobileDrawer({
 
         <div className="drawer-meta">
           <div className="drawer-meta-row">
-            <span className="pulse-green" aria-hidden="true" />
             <span>{COMPANY_INFO.hoursWeekday}</span>
           </div>
           <div className="drawer-meta-row">
-            <Phone size={13} aria-hidden="true" />
-            <span>{COMPANY_INFO.phoneDisplay}</span>
+            <span>{COMPANY_INFO.email}</span>
           </div>
           <div className="drawer-meta-row">
             <MapPin size={13} aria-hidden="true" />
-            <span>Accra • Tema Port • KIA • Nationwide</span>
+            <span>{COMPANY_INFO.address}</span>
           </div>
         </div>
       </div>

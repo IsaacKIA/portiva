@@ -125,9 +125,7 @@ export function ServiceShowcase({ onQuoteService, onViewAll }) {
           )}
 
           <div className="showcase-media-float">
-            <span className="showcase-float-label">
-              DIVISION {active.code} • {active.badge}
-            </span>
+            <span className="showcase-float-label">{active.badge}</span>
             <strong>{currentPhoto.caption || active.metricValue}</strong>
           </div>
 

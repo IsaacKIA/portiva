@@ -4,7 +4,7 @@ import {
   COMPANY_INFO,
   SERVICES,
   PRINCIPLES,
-  PROCESS_STEPS,
+  PORT_TO_DOOR_STAGES,
   CLIENT_SECTORS,
   ENGAGEMENT_MODELS,
 } from '../data/content';
@@ -55,11 +55,11 @@ export function CompanyProfileModal({ open, onClose }) {
               {COMPANY_INFO.tagline}
             </p>
             <div style={{ fontSize: '0.84rem', color: 'var(--ink-500)', display: 'flex', flexWrap: 'wrap', gap: '8px 20px' }}>
-              <span>Head Office: {COMPANY_INFO.address} ({COMPANY_INFO.digitalAddress})</span>
-              <span>Tel / WhatsApp: {COMPANY_INFO.phoneDisplay}</span>
+              <span>Operating Corridor: {COMPANY_INFO.address}</span>
+              <span>Digital Address: {COMPANY_INFO.digitalAddress}</span>
               <span>Email: {COMPANY_INFO.email}</span>
-              <span>ORC: {COMPANY_INFO.orcNumber}</span>
-              <span>GRA TIN: {COMPANY_INFO.graTin}</span>
+              <span>Web: {COMPANY_INFO.website}</span>
+              <span>Corporate Onboarding (ORC &amp; GRA TIN): {COMPANY_INFO.orcNumber}</span>
             </div>
           </div>
 
@@ -111,9 +111,9 @@ export function CompanyProfileModal({ open, onClose }) {
 
           <h2>5. How Every Assignment Runs</h2>
           <ol>
-            {PROCESS_STEPS.map((st) => (
+            {PORT_TO_DOOR_STAGES.map((st) => (
               <li key={st.step} style={{ marginBottom: 6 }}>
-                <strong>{st.title}:</strong> {st.detail}
+                <strong>{st.label}:</strong> {st.body}
               </li>
             ))}
           </ol>
@@ -143,8 +143,7 @@ export function CompanyProfileModal({ open, onClose }) {
           <p>
             {COMPANY_INFO.address} • Digital Address: {COMPANY_INFO.digitalAddress}
             <br />
-            Telephone / WhatsApp: {COMPANY_INFO.phoneDisplay} • Email: {COMPANY_INFO.email} • Web:{' '}
-            {COMPANY_INFO.website}
+            Email: {COMPANY_INFO.email} • Web: {COMPANY_INFO.website}
             <br />
             {COMPANY_INFO.hoursWeekday} | {COMPANY_INFO.hoursSaturday}
           </p>

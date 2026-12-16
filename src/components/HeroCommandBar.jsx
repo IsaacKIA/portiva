@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowRight, MessageCircle } from 'lucide-react';
-import { COMPANY_INFO } from '../data/content';
+import { ArrowRight, Mail, MessageCircle } from 'lucide-react';
+import { buildDirectMessageHref, hasLiveWhatsApp } from '../data/content';
 
 const QUICK_SERVICES = [
   { id: 'customs', label: 'Customs Clearance (Tema / KIA)' },
@@ -24,15 +24,17 @@ export function HeroCommandBar({ onStartQuote }) {
   const [corridor, setCorridor] = useState(QUICK_CORRIDORS[0]);
 
   const activeLabel = QUICK_SERVICES.find((s) => s.id === service)?.label || service;
-  const waHref = `https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-    `Hello Portiva Logistics Consult,\nI need an itemised quote for:\n• Service: ${activeLabel}\n• Route / Corridor: ${corridor}`
-  )}`;
+  const directHref = buildDirectMessageHref(
+    `Hello Portiva Logistics Consult,\nI need an itemised quote for:\n• Service: ${activeLabel}\n• Route / Corridor: ${corridor}`,
+    `Quote Enquiry: ${activeLabel}`
+  );
+  const isWa = hasLiveWhatsApp();
 
   return (
-    <div className="hero-command-bar" role="region" aria-label="30-Second Quote Launcher">
+    <div className="hero-command-bar" role="region" aria-label="Quick Quote Launcher">
       <div className="cmd-cell">
         <label htmlFor="cmd-service" className="cmd-label">
-          01 / SERVICE
+          Service
         </label>
         <select
           id="cmd-service"
@@ -50,7 +52,7 @@ export function HeroCommandBar({ onStartQuote }) {
 
       <div className="cmd-cell">
         <label htmlFor="cmd-corridor" className="cmd-label">
-          02 / CORRIDOR OR GATEWAY
+          Route or gateway
         </label>
         <select
           id="cmd-corridor"
@@ -72,18 +74,17 @@ export function HeroCommandBar({ onStartQuote }) {
           className="btn btn-amber cmd-cta"
           onClick={() => onStartQuote(service)}
         >
-          Build Itemised Quote <ArrowRight size={16} />
+          Request Itemised Quote <ArrowRight size={16} />
         </button>
         <a
-          href={waHref}
-          target="_blank"
-          rel="noreferrer"
+          href={directHref}
+          target={isWa ? '_blank' : undefined}
+          rel={isWa ? 'noreferrer' : undefined}
           className="cmd-wa-btn"
-          aria-label="Send route request directly on WhatsApp"
-          title="Send straight to WhatsApp"
+          title={isWa ? 'Send straight to WhatsApp' : 'Email brief directly to Accra Desk'}
         >
-          <MessageCircle size={18} aria-hidden="true" />
-          <span className="cmd-wa-text">WhatsApp</span>
+          {isWa ? <MessageCircle size={17} aria-hidden="true" /> : <Mail size={17} aria-hidden="true" />}
+          <span className="cmd-wa-text">{isWa ? 'WhatsApp' : 'Email Desk'}</span>
         </a>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Check, Copy, MessageCircle, Mail, ArrowRight } from 'lucide-react';
-import { COMPANY_INFO } from '../data/content';
+import { COMPANY_INFO, buildDirectMessageHref, hasLiveWhatsApp } from '../data/content';
 
 const QUOTE_TYPES = [
   { id: 'freight', label: 'Freight & Haulage' },
@@ -111,7 +111,11 @@ export function QuoteBuilder({ initialType = 'freight' }) {
   };
 
   const summaryText = buildSummaryText(submittedRef || 'DRAFT');
-  const whatsappUrl = `https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(summaryText)}`;
+  const isWa = hasLiveWhatsApp();
+  const directUrl = buildDirectMessageHref(
+    summaryText,
+    `Quote Request ${submittedRef || ''} — Portiva Logistics Consult`
+  );
   const mailtoUrl = `mailto:${COMPANY_INFO.email}?subject=${encodeURIComponent(
     `Quote Request ${submittedRef || ''} — Portiva Logistics Consult`
   )}&body=${encodeURIComponent(summaryText)}`;
@@ -443,15 +447,17 @@ export function QuoteBuilder({ initialType = 'freight' }) {
         <pre className="summary-pre">{summaryText}</pre>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <a href={whatsappUrl} target="_blank" rel="noreferrer" className="btn btn-whatsapp">
-            <MessageCircle size={17} /> Send Summary on WhatsApp
-          </a>
-          <a href={mailtoUrl} className="btn btn-outline-light">
-            <Mail size={16} /> Open in Email
+          {isWa && (
+            <a href={directUrl} target="_blank" rel="noreferrer" className="btn btn-whatsapp">
+              <MessageCircle size={17} /> Send Summary on WhatsApp
+            </a>
+          )}
+          <a href={mailtoUrl} className={`btn ${isWa ? 'btn-outline-light' : 'btn-amber'}`}>
+            <Mail size={16} /> {isWa ? 'Open in Email' : 'Email Brief to Accra Desk'}
           </a>
           <button type="button" onClick={handleCopy} className="btn btn-outline-light btn-sm">
             {copied ? <Check size={15} /> : <Copy size={15} />}
-            {copied ? 'Copied to Clipboard' : 'Copy Summary Text'}
+            {copied ? 'Copied to Clipboard' : 'Copy Formatted Brief (WhatsApp / Email)'}
           </button>
         </div>
 

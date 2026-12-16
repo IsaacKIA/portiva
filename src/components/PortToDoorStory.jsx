@@ -97,9 +97,9 @@ export function PortToDoorStory({ onStartQuote }) {
           })}
           <div className="story-photo-scrim" />
 
-          {/* Top Telemetry Strip */}
+          {/* Top Caption Strip */}
           <div className="story-hud-top">
-            <span className="story-hud-pill">STAGE {current.step} / 04</span>
+            <span className="story-hud-pill">Step {Number(current.step)} of 4</span>
             <span className="story-hud-timing">{current.timing}</span>
           </div>
 

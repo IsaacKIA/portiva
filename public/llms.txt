@@ -60,6 +60,10 @@
 - [Demurrage vs. Port Rent at Tema](https://www.portivalogistics.com/guides/demurrage-vs-port-rent): Clear distinction between shipping-line demurrage, terminal port rent, and empty-container detention.
 - [How to Estimate Your Real Landed Cost in Ghana](https://www.portivalogistics.com/guides/estimate-landed-cost-ghana): Step-by-step CIF, HS code duty/VAT/levy, local destination fee, and FX buffer checklist.
 
+## Interactive Ghana Importer Tools
+- **Ghana Landed-Cost Calculator & Pre-Arrival Readiness Checker:** https://www.portivalogistics.com/tools
+  - Model statutory GRA duty bands, VAT/levies, Tema/KIA destination handling, corridor haulage, and preventable demurrage exposure on your CIF value.
+  - Score incoming shipments against a 6-point Tema Port and KIA ICUMS document readiness checklist before vessel or flight arrival.
+
 ## How to Request a Quote
-- Use the interactive Smart Quote Builder at https://www.portivalogistics.com/quote to generate a reference code (`PTV-Q-...`) and send a structured brief directly via WhatsApp Business or email.
-- Importers can also run the free Pre-Arrival Readiness Checker on the homepage before sharing draft invoices, packing lists, or Bills of Lading.
+- Use the interactive Smart Quote Builder at https://www.portivalogistics.com/quote to generate a reference code (`PTV-Q-...`) and send a structured brief directly to the Accra operations desk (`info@portivalogistics.com`).

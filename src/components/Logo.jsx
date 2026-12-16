@@ -1,35 +1,28 @@
 import React from 'react';
 
-export function PortivaMark({ size = 38, light = false }) {
-  const bg = light ? '#ffffff' : '#0b1f36';
-  const strokeMain = light ? '#0b1f36' : '#ffffff';
-  const accent = '#d6861e';
+export function PortivaMark({ size = 34, light = false }) {
+  const bg = light ? '#ffffff' : '#081829';
+  const fg = light ? '#081829' : '#ffffff';
+  const accent = '#c97b18';
 
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 40 40"
+      viewBox="0 0 36 36"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="40" height="40" rx="8" fill={bg} />
-      {/* Geometric P + forward route portal */}
+      <rect width="36" height="36" rx="3" fill={bg} />
+      {/* Architectural vertical stem + vessel prow */}
       <path
-        d="M12 29V11H22.2C25.9 11 28.5 13.3 28.5 16.8C28.5 20.3 25.9 22.6 22.2 22.6H16.2"
-        stroke={strokeMain}
-        strokeWidth="3.2"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
+        d="M10 27V9H20.4C24.1 9 26.5 11.1 26.5 14.5C26.5 17.9 24.1 20 20.4 20H14.2V27H10Z"
+        fill={fg}
       />
-      <path
-        d="M17 28.5H27.5M24.2 25.2L27.8 28.5L24.2 31.8"
-        stroke={accent}
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <rect x="14.2" y="12.6" width="5.6" height="3.8" rx="0.8" fill={bg} />
+      {/* Signal Amber berth horizon rule */}
+      <rect x="16.8" y="23.4" width="9.7" height="3.6" fill={accent} />
     </svg>
   );
 }

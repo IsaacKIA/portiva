@@ -3,12 +3,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
   Calculator,
+  Mail,
   MessageCircle,
   ShieldAlert,
   ShieldCheck,
   ClipboardCheck,
 } from 'lucide-react';
-import { COMPANY_INFO } from '../data/content';
+import { buildDirectMessageHref, hasLiveWhatsApp } from '../data/content';
 import { ReadinessChecker } from './ReadinessChecker';
 
 const MODES = [
@@ -57,7 +58,8 @@ export function LandedCostStudio({ onBookQuote }) {
   const totalHigh = cifUsd + dutyHigh + mode.localHigh + haulBand[1] + extraDemHigh;
 
   const waSummary = `Hello Portiva Logistics Consult,\nPlease prepare an exact itemised quote based on my planning estimate:\n• Mode: ${mode.label} (${mode.gateway})\n• Delivery Corridor: ${corridor.label}\n• Approx. CIF Value: ${fmtUsd(cifUsd)}\n• Paperwork Status: ${preAudited ? 'Ready for Pre-Arrival Audit' : 'Urgent / At-Port Filing'}`;
-  const waHref = `https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(waSummary)}`;
+  const isWa = hasLiveWhatsApp();
+  const directHref = buildDirectMessageHref(waSummary, `Landed-Cost Quote Request (${mode.label})`);
 
   return (
     <div className="studio-tools-wrap">
@@ -119,7 +121,7 @@ export function LandedCostStudio({ onBookQuote }) {
 
               {/* Shipment Mode */}
               <div className="est-group">
-                <span className="est-label">01 / SHIPMENT MODE</span>
+                <span className="est-label">Shipment mode</span>
                 <div className="est-pills">
                   {MODES.map((m) => (
                     <button
@@ -136,7 +138,7 @@ export function LandedCostStudio({ onBookQuote }) {
 
               {/* Delivery Corridor */}
               <div className="est-group">
-                <span className="est-label">02 / DELIVERY CORRIDOR IN GHANA</span>
+                <span className="est-label">Delivery destination in Ghana</span>
                 <div className="est-pills">
                   {CORRIDORS.map((c) => (
                     <button
@@ -155,7 +157,7 @@ export function LandedCostStudio({ onBookQuote }) {
               <div className="est-group">
                 <div className="est-slider-head">
                   <label htmlFor="cif-slider" className="est-label" style={{ margin: 0 }}>
-                    03 / ESTIMATED CIF VALUE (GOODS + FREIGHT + INSURANCE)
+                    Estimated CIF value (goods + freight + insurance)
                   </label>
                   <strong className="est-cif-readout">{fmtUsd(cifUsd)}</strong>
                 </div>
@@ -179,7 +181,7 @@ export function LandedCostStudio({ onBookQuote }) {
 
               {/* Pre-Arrival Discipline Toggle */}
               <div className="est-group" style={{ marginBottom: 0 }}>
-                <span className="est-label">04 / DOCUMENT TIMING</span>
+                <span className="est-label">Document timing</span>
                 <div className="est-toggle-row">
                   <button
                     type="button"
@@ -262,13 +264,14 @@ export function LandedCostStudio({ onBookQuote }) {
                   Get Exact HS-Code Quote <ArrowRight size={16} />
                 </button>
                 <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-glass-wa"
+                  href={directHref}
+                  target={isWa ? '_blank' : undefined}
+                  rel={isWa ? 'noreferrer' : undefined}
+                  className="btn btn-outline-light"
                   style={{ width: '100%' }}
                 >
-                  <MessageCircle size={16} aria-hidden="true" /> Send Estimate on WhatsApp
+                  {isWa ? <MessageCircle size={16} aria-hidden="true" /> : <Mail size={16} aria-hidden="true" />}{' '}
+                  {isWa ? 'Send Estimate on WhatsApp' : 'Email Estimate to Accra Desk'}
                 </a>
               </div>
 

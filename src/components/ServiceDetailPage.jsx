@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, CheckCircle2, MessageCircle } from 'lucide-react';
-import { COMPANY_INFO, SERVICES } from '../data/content';
+import { ArrowRight, ArrowUpRight, CheckCircle2, Mail, MessageCircle } from 'lucide-react';
+import { SERVICES, buildDirectMessageHref, hasLiveWhatsApp } from '../data/content';
 import { LandedCostStudio } from './LandedCostStudio';
 import { Reveal } from './Reveal';
 
@@ -23,9 +23,11 @@ export function ServiceDetailPage({
   const caps = service.capabilities || [];
   const workflow = service.workflow || [];
 
-  const waHref = `https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-    `Hello Portiva Logistics Consult, I would like an itemised quote for ${service.title} in Ghana.`
-  )}`;
+  const isWa = hasLiveWhatsApp();
+  const directHref = buildDirectMessageHref(
+    `Hello Portiva Logistics Consult, I would like an itemised quote for ${service.title} in Ghana.`,
+    `Quote Enquiry — ${service.title}`
+  );
 
   const showCalculator = service.id === 'customs' || service.id === 'consulting';
 
@@ -69,7 +71,7 @@ export function ServiceDetailPage({
                 SERVICES
               </a>
               <span>/</span>
-              <span className="is-current">DIVISION {service.code}</span>
+              <span className="is-current">{service.shortTitle.toUpperCase()}</span>
             </nav>
 
             <div className="svc-Siblings-rail" role="navigation" aria-label="Switch division">
@@ -98,7 +100,7 @@ export function ServiceDetailPage({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
             >
-              DIVISION {service.code} • {service.badge}
+              {service.badge}
             </motion.div>
 
             <motion.h1
@@ -107,7 +109,7 @@ export function ServiceDetailPage({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
             >
-              {service.heroHeadline} <em>{service.heroAccent}</em>
+              {service.heroHeadline}
             </motion.h1>
 
             <motion.p
@@ -133,12 +135,13 @@ export function ServiceDetailPage({
                 {service.ctaLabel} <ArrowRight size={16} />
               </button>
               <a
-                href={waHref}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-glass-wa"
+                href={directHref}
+                target={isWa ? '_blank' : undefined}
+                rel={isWa ? 'noreferrer' : undefined}
+                className="btn btn-outline-light"
               >
-                <MessageCircle size={16} aria-hidden="true" /> WhatsApp Coordinator
+                {isWa ? <MessageCircle size={16} aria-hidden="true" /> : <Mail size={16} aria-hidden="true" />}{' '}
+                {isWa ? 'WhatsApp Coordinator' : 'Email Coordinator'}
               </a>
             </motion.div>
           </div>
@@ -279,7 +282,7 @@ export function ServiceDetailPage({
                   onMouseEnter={() => setActiveStepIdx(idx)}
                 >
                   <div className="svc-wf-top">
-                    <span className="svc-wf-num">STAGE {wf.step}</span>
+                    <span className="svc-wf-num">Step {wf.step}</span>
                     <span className="svc-wf-dot" />
                   </div>
                   <h3>{wf.title}</h3>
@@ -360,7 +363,7 @@ export function ServiceDetailPage({
           <div className="container svc-next-inner">
             <div>
               <div className="eyebrow" style={{ color: '#f3b559' }}>
-                NEXT DIVISION • {nextService.code} / 05
+                Next Service — {nextService.shortTitle}
               </div>
               <h2 className="svc-next-title">{nextService.title}</h2>
               <p className="svc-next-sub">{nextService.summary}</p>

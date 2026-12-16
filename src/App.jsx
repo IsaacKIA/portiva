@@ -6,6 +6,7 @@ import {
   ArrowUp,
   ArrowUpRight,
   BookOpen,
+  Calculator,
   ChevronDown,
   Clock,
   FileText,
@@ -26,6 +27,8 @@ import {
   ENGAGEMENT_MODELS,
   CLIENT_SECTORS,
   GUIDES,
+  buildDirectMessageHref,
+  hasLiveWhatsApp,
 } from './data/content';
 import { PortivaMark } from './components/Logo';
 import { QuoteBuilder } from './components/QuoteBuilder';
@@ -45,7 +48,8 @@ import { ServiceDetailPage } from './components/ServiceDetailPage';
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', href: '/' },
   { id: 'services', label: 'Services', href: '/services', hasMega: true },
-  { id: 'guides', label: 'Ghana Guides', href: '/guides' },
+  { id: 'tools', label: 'Importer Tools', href: '/tools' },
+  { id: 'guides', label: 'Guides', href: '/guides' },
   { id: 'about', label: 'About', href: '/about' },
   { id: 'contact', label: 'Contact', href: '/contact' },
 ];
@@ -59,6 +63,7 @@ function parsePath(pathname) {
     if (match) return { page: 'service-detail', guideId: null, serviceSlug: match.slug };
     return { page: 'services', guideId: null, serviceSlug: null };
   }
+  if (clean === '/tools') return { page: 'tools', guideId: null, serviceSlug: null };
   if (clean === '/quote') return { page: 'quote', guideId: null, serviceSlug: null };
   if (clean === '/about') return { page: 'about', guideId: null, serviceSlug: null };
   if (clean === '/contact') return { page: 'contact', guideId: null, serviceSlug: null };
@@ -77,7 +82,7 @@ function routePath(page, guideId, serviceSlug) {
   return PAGE_SEO[page]?.path || '/';
 }
 
-function PageCinemaHero({ eyebrow, title, accent, lead, image, imageAlt, children, objectPosition }) {
+function PageCinemaHero({ eyebrow, title, lead, image, imageAlt, children, objectPosition }) {
   return (
     <section className="subpage-cinema-hero">
       <div className="svc-hero-bg">
@@ -90,7 +95,6 @@ function PageCinemaHero({ eyebrow, title, accent, lead, image, imageAlt, childre
           style={objectPosition ? { objectPosition } : undefined}
         />
         <div className="svc-hero-overlay" />
-        <div className="hero-grain" aria-hidden="true" />
       </div>
       <div className="container subpage-cinema-inner">
         <motion.div
@@ -104,18 +108,18 @@ function PageCinemaHero({ eyebrow, title, accent, lead, image, imageAlt, childre
         </motion.div>
         <motion.h1
           className="subpage-cinema-h1"
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.52, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.5, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
         >
-          {title} {accent && <em>{accent}</em>}
+          {title}
         </motion.h1>
         {lead && (
           <motion.p
             className="subpage-cinema-lead"
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.52, delay: 0.09, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           >
             {lead}
           </motion.p>
@@ -149,7 +153,8 @@ export function App() {
 
   const navigate = useCallback((nextPage, opts = {}) => {
     const nextGuideId = nextPage === 'guides' ? opts.guideId || null : null;
-    const nextServiceSlug = nextPage === 'service-detail' ? opts.serviceSlug || SERVICES[0].slug : null;
+    const nextServiceSlug =
+      nextPage === 'service-detail' ? opts.serviceSlug || SERVICES[0].slug : null;
 
     setPage(nextPage);
     setActiveGuideId(nextGuideId);
@@ -191,7 +196,6 @@ export function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Live Accra GMT clock for Contact desk telemetry
   useEffect(() => {
     const updateClock = () => {
       try {
@@ -211,7 +215,6 @@ export function App() {
     return () => window.clearInterval(id);
   }, []);
 
-  // Dynamic SEO title, meta description & canonical URL across all pages + 5 services + 3 guides
   useEffect(() => {
     const activeGuide = activeGuideId ? GUIDES.find((g) => g.id === activeGuideId) : null;
     const activeService =
@@ -274,25 +277,23 @@ export function App() {
 
     const timer = window.setInterval(() => {
       setHeroIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 6800);
+    }, 7200);
     return () => window.clearInterval(timer);
   }, [page, heroAutoPlay]);
 
-  const quickWhatsAppUrl = `https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
+  const isWa = hasLiveWhatsApp();
+  const directContactHref = buildDirectMessageHref(
     'Hello Portiva Logistics Consult, I would like an itemised quote for a shipment or transport request in Ghana.'
-  )}`;
+  );
 
   const activeGuide = GUIDES.find((g) => g.id === activeGuideId);
-  const activeService =
-    SERVICES.find((s) => s.slug === activeServiceSlug) || SERVICES[0];
-
-  // Dark glass header sits transparently over every cinema hero when at top & mega menu closed
+  const activeService = SERVICES.find((s) => s.slug === activeServiceSlug) || SERVICES[0];
   const darkHeader = !scrolled && !megaOpen;
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="app-shell">
-        {/* Adaptive Editorial Sticky Glass Header with Visual Services Mega Menu */}
+        {/* Sticky Header */}
         <header className={`site-header ${darkHeader ? 'is-dark-top' : 'is-scrolled'}`}>
           <div className="container header-inner">
             <a
@@ -302,10 +303,10 @@ export function App() {
               onMouseEnter={() => setMegaOpen(false)}
               aria-label="Portiva Logistics Consult Home"
             >
-              <PortivaMark size={36} light={darkHeader} />
+              <PortivaMark size={34} light={darkHeader} />
               <div>
                 <div className="brand-name">Portiva Logistics Consult</div>
-                <div className="brand-sub">ACCRA • TEMA • KIA</div>
+                <div className="brand-sub">Accra, Ghana</div>
               </div>
             </a>
 
@@ -371,12 +372,20 @@ export function App() {
 
             <div className="header-actions" onMouseEnter={() => setMegaOpen(false)}>
               <a
-                href={quickWhatsAppUrl}
-                target="_blank"
-                rel="noreferrer"
+                href={directContactHref}
+                target={isWa ? '_blank' : undefined}
+                rel={isWa ? 'noreferrer' : undefined}
                 className={`btn btn-sm ${darkHeader ? 'btn-outline-light' : 'btn-outline'}`}
               >
-                <MessageCircle size={15} aria-hidden="true" /> WhatsApp
+                {isWa ? (
+                  <>
+                    <MessageCircle size={15} aria-hidden="true" /> WhatsApp
+                  </>
+                ) : (
+                  <>
+                    <Mail size={15} aria-hidden="true" /> Accra Desk
+                  </>
+                )}
               </a>
               <a
                 href="/quote"
@@ -413,7 +422,6 @@ export function App() {
             aria-hidden="true"
           />
 
-          {/* Interactive Visual Services Mega Menu */}
           <ServicesMegaMenu
             open={megaOpen}
             activeServiceSlug={page === 'service-detail' ? activeServiceSlug : null}
@@ -421,12 +429,12 @@ export function App() {
             onSelectService={(slug) => navigate('service-detail', { serviceSlug: slug })}
             onViewAllServices={() => navigate('services')}
             onQuoteService={(preset) => navigate('quote', { quoteType: preset })}
+            onViewTools={() => navigate('tools')}
             onViewGuides={() => navigate('guides')}
             onOpenProfile={() => setProfileOpen(true)}
           />
         </header>
 
-        {/* Full-Screen Luxury Dark Maritime Mobile Drawer with Expandable 5 Services */}
         <MobileDrawer
           open={mobileMenuOpen}
           onClose={() => setMobileMenuOpen(false)}
@@ -435,23 +443,22 @@ export function App() {
           activeServiceSlug={page === 'service-detail' ? activeServiceSlug : null}
           onNavigate={(nextPage, opts) => navigate(nextPage, opts)}
           onOpenProfile={() => setProfileOpen(true)}
-          whatsappUrl={quickWhatsAppUrl}
+          whatsappUrl={directContactHref}
         />
 
-        {/* Smooth Page Transitions */}
         <AnimatePresence mode="wait">
           <motion.div
             key={`${page}-${activeServiceSlug || ''}-${activeGuideId || 'root'}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.2 }}
           >
-            {/* PAGE: HOME */}
+            {/* PAGE: HOME — CALM, BREATHABLE 5-CHAPTER EDITORIAL FLOW */}
             {page === 'home' && (
               <main>
-                {/* CHAPTER 1: MONUMENTAL FULL-BLEED CINEMA HERO */}
-                <section className="hero-cinema hero-flagship" aria-label="Portiva Logistics Consult Accra Overview">
+                {/* 1. ARCHITECTURAL CINEMA HERO */}
+                <section className="hero-cinema hero-flagship" aria-label="Portiva Logistics Consult Accra">
                   <div className="hero-cinema-bg">
                     {HERO_SLIDES.map((slide, idx) => (
                       <img
@@ -467,25 +474,21 @@ export function App() {
                       />
                     ))}
                     <div className="hero-cinema-overlay" />
-                    <div className="hero-cinema-glow" />
-                    <div className="hero-grain" aria-hidden="true" />
                   </div>
 
                   <div className="container hero-flagship-inner">
                     <div className="hero-top-telemetry">
-                      <span className="hero-coords">
-                        <span className="pulse-green" aria-hidden="true" />
-                        05°36′N 00°11′W • ACCRA, GHANA
-                      </span>
+                      <span>Accra, Ghana — Tema Port • Kotoka Airport (KIA) • All 16 Regions</span>
                       <span className="hero-gateway-tag">{HERO_SLIDES[heroIdx].location}</span>
                     </div>
 
                     <div className="hero-editorial-center">
+                      {/* Signature headline — the ONLY italic contrast phrase on the site */}
                       <motion.h1
                         className="hero-monumental-h1"
-                        initial={{ opacity: 0, y: 22 }}
+                        initial={{ opacity: 0, y: 18 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                       >
                         Move goods into and across Ghana{' '}
                         <em>without the usual stories.</em>
@@ -493,16 +496,17 @@ export function App() {
 
                       <motion.div
                         className="hero-sub-split"
-                        initial={{ opacity: 0, y: 16 }}
+                        initial={{ opacity: 0, y: 14 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
                       >
                         <p className="hero-cinema-lead">
-                          Freight, ICUMS customs prep, warehousing, haulage, and corporate fleet
-                          from Accra — itemised cedi quotes and one coordinator who answers.
+                          Freight forwarding, pre-arrival ICUMS checks, commercial warehousing,
+                          haulage, and corporate fleet management — itemised cedi quotes and one
+                          coordinator who owns your file.
                         </p>
 
-                        <div className="hero-scene-switcher" role="tablist" aria-label="Switch hero scene">
+                        <div className="hero-scene-switcher" role="tablist" aria-label="Hero photography">
                           {HERO_SLIDES.map((slide, idx) => (
                             <button
                               key={slide.id}
@@ -515,8 +519,7 @@ export function App() {
                                 setHeroAutoPlay(false);
                               }}
                             >
-                              <span className="hero-scene-num">0{idx + 1}</span>
-                              <span>{slide.label}</span>
+                              {slide.label}
                             </button>
                           ))}
                         </div>
@@ -524,15 +527,15 @@ export function App() {
                     </div>
 
                     <motion.div
-                      initial={{ opacity: 0, y: 20 }}
+                      initial={{ opacity: 0, y: 16 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.65, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <HeroCommandBar onStartQuote={(svc) => navigate('quote', { quoteType: svc })} />
                     </motion.div>
                   </div>
 
-                  <div className="marquee-bar" aria-label="Active Ghana and international trade corridors">
+                  <div className="marquee-bar" aria-label="Active Ghana and international trade lanes">
                     <div className="marquee-track">
                       {[...MARQUEE_ROUTES, ...MARQUEE_ROUTES].map((route, i) => (
                         <span className="marquee-item" key={`${route}-${i}`}>
@@ -544,19 +547,19 @@ export function App() {
                   </div>
                 </section>
 
-                {/* CHAPTER 2: EDITORIAL FIVE-DIVISION INDEX */}
+                {/* 2. FIVE SERVICES EDITORIAL INDEX */}
                 <section className="section section-editorial">
                   <div className="container">
                     <Reveal>
                       <div className="editorial-section-head">
                         <div>
-                          <div className="eyebrow">01 / FIVE CORE DIVISIONS</div>
+                          <div className="eyebrow">Services</div>
                           <h2 className="editorial-h2">Five practical divisions. One accountable firm.</h2>
                         </div>
                         <div className="editorial-head-right">
                           <p className="lead">
-                            Explore every division below — or open its dedicated page for workflows,
-                            capabilities, and instant quoting.
+                            Select a service below to preview operations, or open its dedicated page
+                            for workflows and direct quoting.
                           </p>
                           <a
                             href="/services"
@@ -564,13 +567,13 @@ export function App() {
                             style={{ marginTop: 12 }}
                             onClick={(e) => handleLinkClick(e, 'services')}
                           >
-                            All 5 Divisions Overview <ArrowRight size={15} />
+                            Compare All Five Services <ArrowRight size={15} />
                           </a>
                         </div>
                       </div>
                     </Reveal>
 
-                    <Reveal delay={60}>
+                    <Reveal delay={50}>
                       <ServiceShowcase
                         onQuoteService={(preset) => navigate('quote', { quoteType: preset })}
                         onViewAll={(slug) => navigate('service-detail', { serviceSlug: slug })}
@@ -579,18 +582,18 @@ export function App() {
                   </div>
                 </section>
 
-                {/* CHAPTER 3: PINNED SCROLL-DRIVEN STORY ("PORT TO DOOR") */}
+                {/* 3. PORT TO DOOR EXECUTION (PINNED CHAPTERS) */}
                 <section className="section section-navy section-story">
                   <div className="container">
                     <Reveal>
                       <div className="editorial-section-head is-dark">
                         <div>
-                          <div className="eyebrow">02 / PORT TO DOOR EXECUTION</div>
-                          <h2 className="editorial-h2">Four disciplined stages. Zero port drama.</h2>
+                          <div className="eyebrow">How Every Job Runs</div>
+                          <h2 className="editorial-h2">Four disciplined steps from overseas invoice to signed waybill.</h2>
                         </div>
                         <p className="lead">
-                          Scroll through how every Tema Port, KIA, and upcountry consignment moves
-                          from overseas paperwork to signed doorstep handover.
+                          Most port rent and demurrage starts on paper days before a ship docks.
+                          Here is how we keep shipments moving inside free days.
                         </p>
                       </div>
                     </Reveal>
@@ -601,34 +604,69 @@ export function App() {
                   </div>
                 </section>
 
-                {/* CHAPTER 4: INTERACTIVE GHANA IMPORTER STUDIO */}
-                <section className="section section-subtle">
+                {/* 4. FIELD PHOTOGRAPHY LOOKBOOK + DEDICATED IMPORTER TOOLS CALLOUT */}
+                <section className="section">
                   <div className="container">
                     <Reveal>
-                      <LandedCostStudio
-                        onBookQuote={(preset) => navigate('quote', { quoteType: preset })}
+                      <div className="editorial-section-head">
+                        <div>
+                          <div className="eyebrow">Field Operations</div>
+                          <h2 className="editorial-h2">Across Tema Port, KIA, Accra, and regional highways.</h2>
+                        </div>
+                        <p className="lead">
+                          Filter by operation or select any frame to inspect full-screen.
+                        </p>
+                      </div>
+                    </Reveal>
+
+                    <Reveal delay={50}>
+                      <OperationsGallery
+                        onQuoteService={(preset) => navigate('quote', { quoteType: preset })}
                       />
+                    </Reveal>
+
+                    {/* Clean Architectural Callout to Dedicated Importer Tools Page */}
+                    <Reveal delay={70}>
+                      <div className="tools-editorial-callout">
+                        <div>
+                          <div className="eyebrow">Free Planning Utilities</div>
+                          <h3>Model your Ghana landed cost or check ICUMS readiness before shipping.</h3>
+                          <p>
+                            Estimate statutory GRA duty bands and corridor haulage on your CIF value,
+                            or run a 6-point Tema & KIA document check in under a minute.
+                          </p>
+                        </div>
+                        <div className="tools-callout-actions">
+                          <a
+                            href="/tools"
+                            className="btn btn-primary"
+                            onClick={(e) => handleLinkClick(e, 'tools')}
+                          >
+                            <Calculator size={16} aria-hidden="true" /> Open Importer Tools <ArrowRight size={15} />
+                          </a>
+                        </div>
+                      </div>
                     </Reveal>
                   </div>
                 </section>
 
-                {/* CHAPTER 5: PRECISION GHANA & GLOBAL CARTOGRAPHY */}
+                {/* 5. REAL GEOJSON GHANA NETWORK MAP */}
                 <section className="section section-navy">
                   <div className="container">
                     <Reveal>
                       <div className="editorial-section-head is-dark">
                         <div>
-                          <div className="eyebrow">04 / GHANA OPERATIONS NETWORK</div>
-                          <h2 className="editorial-h2">Tema, KIA, Accra & every major corridor.</h2>
+                          <div className="eyebrow">Ghana Network</div>
+                          <h2 className="editorial-h2">Gateways in Tema and Accra. Trunk haulage nationwide.</h2>
                         </div>
                         <p className="lead">
-                          Select any hub to inspect GPS coordinates, pre-arrival clearing windows,
-                          and regional road haulage links.
+                          Select any hub on the map to review clearing windows, N1/N6/N10 corridor
+                          coverage, and regional field support.
                         </p>
                       </div>
                     </Reveal>
 
-                    <Reveal delay={60}>
+                    <Reveal delay={50}>
                       <GhanaCorridorMap
                         onQuoteHub={(quoteType) => navigate('quote', { quoteType })}
                       />
@@ -636,40 +674,14 @@ export function App() {
                   </div>
                 </section>
 
-                {/* CHAPTER 6: EDITORIAL LOOKBOOK ("IN ACTION ACROSS GHANA") */}
-                <section className="section">
-                  <div className="container">
-                    <Reveal>
-                      <div className="editorial-section-head">
-                        <div>
-                          <div className="eyebrow">05 / FIELD OPERATIONS LOOKBOOK</div>
-                          <h2 className="editorial-h2">In action across Ghana.</h2>
-                        </div>
-                        <div className="editorial-head-right">
-                          <p className="lead">
-                            Filter by operation or tap any photograph to open the full-screen
-                            viewer.
-                          </p>
-                        </div>
-                      </div>
-                    </Reveal>
-
-                    <Reveal delay={60}>
-                      <OperationsGallery
-                        onQuoteService={(preset) => navigate('quote', { quoteType: preset })}
-                      />
-                    </Reveal>
-                  </div>
-                </section>
-
-                {/* CHAPTER 7: GHANA GUIDES + HAIRLINE FAQ */}
+                {/* 6. PRACTICAL GUIDES + FAQ */}
                 <section className="section section-subtle">
                   <div className="container">
                     <Reveal>
                       <div className="section-head-row">
                         <div>
-                          <div className="eyebrow">06 / GHANA LOGISTICS GUIDES</div>
-                          <h2 className="editorial-h2">Straight notes before you ship.</h2>
+                          <div className="eyebrow">Ghana Import Guides</div>
+                          <h2 className="editorial-h2">Practical notes before you ship.</h2>
                         </div>
                         <a
                           href="/guides"
@@ -719,9 +731,9 @@ export function App() {
 
                     <div style={{ marginTop: 76, maxWidth: 900 }}>
                       <Reveal>
-                        <div className="eyebrow">FREQUENTLY ASKED QUESTIONS</div>
+                        <div className="eyebrow">Common Questions</div>
                         <h2 className="editorial-h2" style={{ marginBottom: 10 }}>
-                          Straight answers on quotes, clearing & fleet.
+                          Straight answers on quotes, clearing, and fleet support.
                         </h2>
                       </Reveal>
                       <Reveal delay={50}>
@@ -731,15 +743,15 @@ export function App() {
                   </div>
                 </section>
 
-                {/* CHAPTER 8: MONUMENTAL CLOSING STATEMENT BAND */}
+                {/* 7. CALM ARCHITECTURAL CLOSING BAND */}
                 <section className="section-finale">
                   <div className="container finale-inner">
                     <Reveal>
                       <div className="eyebrow" style={{ color: '#f3b559' }}>
-                        ACCRA • TEMA PORT • KIA • COMPLIANCE & PROCUREMENT
+                        Accra • Tema Port • Kotoka International Airport
                       </div>
                       <h2 className="finale-h2">
-                        Ready to move cargo properly <em>without guesswork?</em>
+                        Ready to move your next consignment properly?
                       </h2>
                       <p className="finale-sub">
                         Aligned with Ghana’s ORC, GRA ICUMS, and Ghana Shippers’ Authority
@@ -761,14 +773,6 @@ export function App() {
                         >
                           <FileText size={16} aria-hidden="true" /> Company Profile (PDF)
                         </button>
-                        <a
-                          href={quickWhatsAppUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="btn btn-glass-wa"
-                        >
-                          <MessageCircle size={16} aria-hidden="true" /> WhatsApp Accra Desk
-                        </a>
                       </div>
                     </Reveal>
                   </div>
@@ -785,14 +789,34 @@ export function App() {
               />
             )}
 
-            {/* PAGE: SERVICES HUB (/services) — VISUAL ASYMMETRIC SHOWCASE */}
+            {/* PAGE: DEDICATED IMPORTER TOOLS (/tools) */}
+            {page === 'tools' && (
+              <main>
+                <PageCinemaHero
+                  eyebrow="Ghana Importer Planning Utilities"
+                  title="Model landed costs and verify Tema or KIA readiness."
+                  lead="Two practical tools built for importers, wholesalers, and procurement teams before cargo boards a vessel or flight."
+                  image="/images/optimized/tema-port-quay-operations.webp"
+                  imageAlt="Deep-water container terminal quay and gantry cranes"
+                />
+
+                <section className="section section-subtle">
+                  <div className="container">
+                    <LandedCostStudio
+                      onBookQuote={(preset) => navigate('quote', { quoteType: preset })}
+                    />
+                  </div>
+                </section>
+              </main>
+            )}
+
+            {/* PAGE: SERVICES HUB (/services) */}
             {page === 'services' && (
               <main>
                 <PageCinemaHero
-                  eyebrow="FIVE CORE DIVISIONS • ACCRA, TEMA & KIA"
-                  title="Five specialised operations."
-                  accent="One accountable desk."
-                  lead="Engage Portiva for a single shipment or bring freight, ICUMS prep, warehousing, haulage, and corporate fleet under one coordinator."
+                  eyebrow="Services — Accra, Tema Port & KIA"
+                  title="Five specialised operations under one accountable desk."
+                  lead="Engage Portiva for a single shipment or bring freight, ICUMS preparation, warehousing, haulage, and corporate fleet under one coordinator."
                   image="/images/optimized/tema-port-container-vessel.webp"
                   imageAlt="Container vessel arriving at berth alongside yellow gantry cranes"
                 />
@@ -825,9 +849,7 @@ export function App() {
                             </a>
 
                             <div className="hub-showcase-body">
-                              <div className="card-tag">
-                                DIVISION {svc.code} • {svc.badge}
-                              </div>
+                              <div className="card-tag">{svc.badge}</div>
                               <h2>{svc.title}</h2>
                               <p className="hub-showcase-summary">{svc.summary}</p>
 
@@ -847,14 +869,14 @@ export function App() {
                                     handleLinkClick(e, 'service-detail', { serviceSlug: svc.slug })
                                   }
                                 >
-                                  Explore Division <ArrowRight size={15} />
+                                  View Service Details <ArrowRight size={15} />
                                 </a>
                                 <button
                                   type="button"
                                   className="btn btn-outline"
                                   onClick={() => navigate('quote', { quoteType: svc.quotePreset })}
                                 >
-                                  Quick Quote
+                                  Request Quote
                                 </button>
                               </div>
                             </div>
@@ -871,19 +893,12 @@ export function App() {
             {page === 'quote' && (
               <main>
                 <PageCinemaHero
-                  eyebrow="SMART QUOTE STUDIO • ITEMISED CEDI BREAKDOWN"
-                  title="Tell us what you are moving."
-                  accent="Get straight figures."
-                  lead="Statutory GRA duties, terminal fees, haulage, and Portiva’s service fee always sit on separate lines in writing."
+                  eyebrow="Request an Itemised Quotation"
+                  title="Tell us what you are moving. Receive separated cedi figures."
+                  lead="Statutory GRA duties, terminal fees, road haulage, and Portiva’s service fee always sit on separate lines in writing."
                   image="/images/optimized/hero-kia-air-cargo.webp"
                   imageAlt="Wide-body cargo aircraft on tarmac at dusk with staged freight pallets"
-                >
-                  <div className="subpage-hero-pills">
-                    <span>GRA Duties Separated</span>
-                    <span>Instant PTV-Q Reference</span>
-                    <span>1-Tap WhatsApp & Email</span>
-                  </div>
-                </PageCinemaHero>
+                />
 
                 <section className="section">
                   <div className="container">
@@ -897,16 +912,29 @@ export function App() {
             {page === 'guides' && (
               <main>
                 <PageCinemaHero
-                  eyebrow={activeGuide ? `${activeGuide.category} • ${activeGuide.readTime}` : 'GHANA IMPORT & CORRIDOR GUIDES'}
-                  title={activeGuide ? activeGuide.title : 'Field notes from Accra,'}
-                  accent={activeGuide ? null : 'Tema Port & KIA.'}
+                  eyebrow={
+                    activeGuide
+                      ? `${activeGuide.category} • ${activeGuide.readTime}`
+                      : 'Ghana Import & Corridor Guides'
+                  }
+                  title={
+                    activeGuide
+                      ? activeGuide.title
+                      : 'Field notes from Accra, Tema Port, and Kotoka Airport.'
+                  }
                   lead={
                     activeGuide
                       ? activeGuide.summary
                       : 'Plain-English checks to stop avoidable demurrage, read port charges clearly, and calculate true landed cost.'
                   }
-                  image={activeGuide ? activeGuide.image : '/images/optimized/tema-port-aerial-berth.webp'}
-                  imageAlt={activeGuide ? activeGuide.imageAlt : 'Aerial view of container vessel berthed beneath gantry cranes'}
+                  image={
+                    activeGuide ? activeGuide.image : '/images/optimized/tema-port-aerial-berth.webp'
+                  }
+                  imageAlt={
+                    activeGuide
+                      ? activeGuide.imageAlt
+                      : 'Aerial view of container vessel berthed beneath gantry cranes'
+                  }
                 />
 
                 <section className="section">
@@ -947,7 +975,6 @@ export function App() {
                       </article>
                     ) : (
                       <div className="guides-editorial-layout">
-                        {/* Featured Lead Guide */}
                         <Reveal>
                           <article className="guide-featured-card">
                             <a
@@ -965,7 +992,7 @@ export function App() {
                               <span className="guide-card-badge">{GUIDES[0].readTime}</span>
                             </a>
                             <div className="guide-featured-body">
-                              <div className="card-tag">FEATURED GUIDE • {GUIDES[0].category}</div>
+                              <div className="card-tag">Featured — {GUIDES[0].category}</div>
                               <h2>{GUIDES[0].title}</h2>
                               <p>{GUIDES[0].summary}</p>
                               <a
@@ -974,13 +1001,12 @@ export function App() {
                                 style={{ alignSelf: 'flex-start', marginTop: 18 }}
                                 onClick={(e) => handleLinkClick(e, 'guides', { guideId: GUIDES[0].id })}
                               >
-                                Read Featured Guide <ArrowRight size={14} />
+                                Read Guide <ArrowRight size={14} />
                               </a>
                             </div>
                           </article>
                         </Reveal>
 
-                        {/* Secondary Guides Deck */}
                         <div className="grid-2" style={{ marginTop: 28 }}>
                           {GUIDES.slice(1).map((g, idx) => (
                             <Reveal key={g.id} delay={idx * 70}>
@@ -1007,7 +1033,7 @@ export function App() {
                                       className="text-link-btn"
                                       onClick={(e) => handleLinkClick(e, 'guides', { guideId: g.id })}
                                     >
-                                      <BookOpen size={15} aria-hidden="true" /> Read Full Guide{' '}
+                                      <BookOpen size={15} aria-hidden="true" /> Read Guide{' '}
                                       <ArrowRight size={14} />
                                     </a>
                                   </div>
@@ -1023,33 +1049,31 @@ export function App() {
               </main>
             )}
 
-            {/* PAGE: ABOUT & STANDARDS (/about) — VISUAL EDITORIAL MANIFESTO */}
+            {/* PAGE: ABOUT & STANDARDS (/about) */}
             {page === 'about' && (
               <main>
                 <PageCinemaHero
-                  eyebrow="ABOUT PORTIVA LOGISTICS CONSULT • ACCRA, GHANA"
-                  title="A focused Accra team"
-                  accent="built to fix the basics."
-                  lead="Single-coordinator accountability paired with appropriately licensed partners across Ghana’s ports, warehouses, and highways."
-                  image="/images/optimized/tema-port-yard-coordinator.webp"
-                  imageAlt="Port operations coordinator checking container release on laptop beside reach stacker"
-                  objectPosition="center 22%"
+                  eyebrow="About Portiva Logistics Consult"
+                  title="An Accra operations team built to get the basics right."
+                  lead="Single-coordinator ownership paired with appropriately licensed partners across Ghana’s ports, warehouses, and trunk corridors."
+                  image="/images/optimized/tema-port-container-vessel.webp"
+                  imageAlt="Container vessel berthed beside maritime gantry cranes for Tema Port cargo operations"
+                  objectPosition="center 45%"
                 />
 
-                {/* Editorial Split: Vision/Mission + Visual Duo Portrait */}
                 <section className="section">
                   <div className="container">
                     <div className="about-manifesto-grid">
                       <Reveal>
                         <div className="about-manifesto-copy">
-                          <div className="eyebrow">WHY WE EXIST</div>
+                          <div className="eyebrow">Why We Built Portiva</div>
                           <h2 className="editorial-h2" style={{ marginBottom: 18 }}>
                             Good logistics does not need big slogans. It needs discipline before
                             the ship docks.
                           </h2>
                           <div className="about-vm-stack">
                             <div className="about-vm-row">
-                              <span className="about-vm-label">VISION</span>
+                              <span className="about-vm-label">Vision</span>
                               <p>
                                 To be the firm Ghanaian businesses, importers, and institutions
                                 call first when cargo, storage, or corporate travel simply has to
@@ -1057,7 +1081,7 @@ export function App() {
                               </p>
                             </div>
                             <div className="about-vm-row">
-                              <span className="about-vm-label">MISSION</span>
+                              <span className="about-vm-label">Mission</span>
                               <p>
                                 Removing guesswork, avoidable demurrage, and bundled fees through
                                 early paper audits, itemised cedi quotes, and one coordinator who
@@ -1068,7 +1092,7 @@ export function App() {
                         </div>
                       </Reveal>
 
-                      <Reveal delay={80}>
+                      <Reveal delay={70}>
                         <div className="about-duo-collage">
                           <figure className="about-duo-main">
                             <img
@@ -1089,7 +1113,7 @@ export function App() {
                               className="editorial-img"
                               style={{ objectPosition: 'center 20%' }}
                             />
-                            <figcaption>ACCRA • TEMA • KIA FIELD COORDINATION</figcaption>
+                            <figcaption>Accra • Tema • KIA Field Supervision</figcaption>
                           </figure>
                         </div>
                       </Reveal>
@@ -1097,17 +1121,16 @@ export function App() {
                   </div>
                 </section>
 
-                {/* Dark Maritime 5 Operating Rules */}
                 <section className="section section-navy">
                   <div className="container">
                     <Reveal>
                       <div className="editorial-section-head is-dark">
                         <div>
-                          <div className="eyebrow">FIVE OPERATING STANDARDS</div>
-                          <h2 className="editorial-h2">Five rules you can hold us to.</h2>
+                          <div className="eyebrow">Operating Standards</div>
+                          <h2 className="editorial-h2">Five commitments you can hold us to.</h2>
                         </div>
                         <p className="lead">
-                          Applied to every container, warehouse pallet, and KIA executive pickup.
+                          Applied to every container, warehouse pallet, and KIA executive transfer.
                         </p>
                       </div>
                     </Reveal>
@@ -1126,14 +1149,13 @@ export function App() {
                   </div>
                 </section>
 
-                {/* Interactive Engagement Models + Compliance Seal */}
                 <section className="section section-subtle">
                   <div className="container">
                     <Reveal>
                       <div className="editorial-section-head">
                         <div>
-                          <div className="eyebrow">WORKING ARRANGEMENTS</div>
-                          <h2 className="editorial-h2">Terms built around your cash flow.</h2>
+                          <div className="eyebrow">Engagement Terms</div>
+                          <h2 className="editorial-h2">Arrangements built around your volume.</h2>
                         </div>
                         <div className="sector-pills" style={{ marginTop: 0 }}>
                           {CLIENT_SECTORS.slice(0, 5).map((s) => (
@@ -1156,7 +1178,6 @@ export function App() {
                             onClick={() => setActiveModelIdx(idx)}
                             onMouseEnter={() => setActiveModelIdx(idx)}
                           >
-                            <span className="about-model-idx">MODEL 0{idx + 1}</span>
                             <h3>{m.name}</h3>
                             <p className="about-model-best">{m.bestFor}</p>
                             <p className="about-model-detail">{m.detail}</p>
@@ -1165,12 +1186,11 @@ export function App() {
                       })}
                     </div>
 
-                    {/* Regulatory Honesty & Compliance Seal */}
                     <Reveal delay={70}>
                       <div className="compliance-seal-band">
                         <div className="compliance-seal-left">
                           <div className="compliance-badge">
-                            <ShieldCheck size={18} aria-hidden="true" /> ORC • GRA ICUMS • GHANA SHIPPERS’ AUTHORITY
+                            <ShieldCheck size={17} aria-hidden="true" /> ORC • GRA ICUMS • Ghana Shippers’ Authority
                           </div>
                           <h3>Transparent about how we operate in Ghana.</h3>
                           <p>
@@ -1203,17 +1223,15 @@ export function App() {
               </main>
             )}
 
-            {/* PAGE: CONTACT (/contact) — LIVE ACCRA DESK */}
+            {/* PAGE: CONTACT (/contact) — GROUNDED OPERATIONAL PHOTOGRAPHY, ZERO STOCK HEADSETS */}
             {page === 'contact' && (
               <main>
                 <PageCinemaHero
-                  eyebrow="ACCRA OPERATIONS DESK • DIRECT COORDINATOR"
-                  title="Speak directly with"
-                  accent="our desk in Accra."
-                  lead="Send draft shipping papers, an upcountry haulage route, or a KIA flight schedule for an itemised cedi quote."
-                  image="/images/optimized/accra-customs-desk-support.webp"
-                  imageAlt="Accra logistics support coordinator assisting importers at desk"
-                  objectPosition="center 22%"
+                  eyebrow="Contact — Accra Operations Desk"
+                  title="Speak directly with an Accra coordinator."
+                  lead="Send draft shipping papers, an upcountry haulage route, or a KIA flight schedule for an itemised cedi breakdown."
+                  image="/images/optimized/accra-commercial-warehouse.webp"
+                  imageAlt="Commercial warehouse along the Accra–Tema logistics corridor"
                 >
                   <div className="subpage-hero-pills">
                     <span>
@@ -1228,54 +1246,48 @@ export function App() {
                   <div className="container">
                     <div className="contact-channels-grid">
                       <a
-                        href={quickWhatsAppUrl}
-                        target="_blank"
-                        rel="noreferrer"
+                        href="/quote"
                         className="contact-channel-card is-wa"
+                        onClick={(e) => handleLinkClick(e, 'quote', { quoteType: 'customs' })}
                       >
                         <div className="contact-ch-top">
-                          <span className="card-tag" style={{ margin: 0 }}>01 / FASTEST CHANNEL</span>
+                          <span className="card-tag" style={{ margin: 0 }}>Structured Shipment Brief</span>
                           <ArrowUpRight size={18} />
                         </div>
-                        <h2>WhatsApp Accra Desk</h2>
-                        <p>Share invoices, packing lists, or urgent dispatch briefs in one tap.</p>
-                        <span className="contact-ch-cta">{COMPANY_INFO.phoneDisplay} →</span>
+                        <h2>Itemised Quote Desk</h2>
+                        <p>Build a formatted shipment, storage, or fleet brief in under a minute.</p>
+                        <span className="contact-ch-cta">Launch Quote Builder →</span>
                       </a>
 
-                      <a
-                        href={`mailto:${COMPANY_INFO.email}`}
-                        className="contact-channel-card"
-                      >
+                      <a href={`mailto:${COMPANY_INFO.email}`} className="contact-channel-card">
                         <div className="contact-ch-top">
-                          <span className="card-tag" style={{ margin: 0 }}>02 / FORMAL QUOTES & RFPs</span>
+                          <span className="card-tag" style={{ margin: 0 }}>Direct Email & RFPs</span>
                           <Mail size={18} />
                         </div>
                         <h2 style={{ wordBreak: 'break-word' }}>{COMPANY_INFO.email}</h2>
-                        <p>Vendor onboarding, monthly retainers, and corporate tender packs.</p>
-                        <span className="contact-ch-cta">Open Email Client →</span>
+                        <p>Attach Commercial Invoices, Packing Lists, or corporate vendor forms.</p>
+                        <span className="contact-ch-cta">Send Email →</span>
                       </a>
 
                       <div className="contact-channel-card">
                         <div className="contact-ch-top">
-                          <span className="card-tag" style={{ margin: 0 }}>03 / HEAD OFFICE</span>
+                          <span className="card-tag" style={{ margin: 0 }}>Corridor Coverage & Hours</span>
                           <MapPin size={18} />
                         </div>
-                        <h2>Accra, Ghana</h2>
-                        <p>
-                          {COMPANY_INFO.address} • GhanaPostGPS: {COMPANY_INFO.digitalAddress}
-                        </p>
-                        <span className="contact-ch-cta">{COMPANY_INFO.hoursSaturday}</span>
+                        <h2>Accra & Tema Corridor</h2>
+                        <p>{COMPANY_INFO.address}</p>
+                        <span className="contact-ch-cta">{COMPANY_INFO.hoursWeekday} • {COMPANY_INFO.hoursSaturday}</span>
                       </div>
                     </div>
 
                     <div style={{ marginTop: 64 }}>
                       <div className="editorial-section-head">
                         <div>
-                          <div className="eyebrow">STRUCTURED BRIEF</div>
-                          <h2 className="editorial-h2">Or build an itemised quote brief right now.</h2>
+                          <div className="eyebrow">Direct Brief</div>
+                          <h2 className="editorial-h2">Send your shipment or travel details now.</h2>
                         </div>
                         <p className="lead">
-                          Generates an instant reference code ready to send via WhatsApp or email.
+                          Generates a reference code ready to email or message directly to our desk.
                         </p>
                       </div>
                       <QuoteBuilder initialType={quotePreset} />
@@ -1293,7 +1305,7 @@ export function App() {
             <div className="footer-grid">
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-                  <PortivaMark size={36} light />
+                  <PortivaMark size={34} light />
                   <div style={{ fontWeight: 700, color: '#ffffff', fontSize: '1.02rem' }}>
                     Portiva Logistics Consult
                   </div>
@@ -1302,7 +1314,7 @@ export function App() {
                   {COMPANY_INFO.tagline}
                 </p>
                 <div className="utility-mono" style={{ color: 'rgba(255,255,255,0.62)' }}>
-                  ACCRA • TEMA PORT • KIA • GHANA
+                  Accra • Tema Port • KIA • All 16 Regions
                 </div>
               </div>
 
@@ -1325,7 +1337,7 @@ export function App() {
               </div>
 
               <div>
-                <h3 className="footer-heading">Five Divisions</h3>
+                <h3 className="footer-heading">Services</h3>
                 <ul className="footer-links">
                   {SERVICES.map((svc) => (
                     <li key={svc.id}>
@@ -1343,14 +1355,14 @@ export function App() {
               </div>
 
               <div>
-                <h3 className="footer-heading">Accra Office</h3>
+                <h3 className="footer-heading">Accra Desk</h3>
                 <ul className="footer-links">
                   <li>{COMPANY_INFO.address}</li>
-                  <li>GhanaPostGPS: {COMPANY_INFO.digitalAddress}</li>
-                  <li>{COMPANY_INFO.phoneDisplay}</li>
                   <li>
                     <a href={`mailto:${COMPANY_INFO.email}`}>{COMPANY_INFO.email}</a>
                   </li>
+                  <li>{COMPANY_INFO.hoursWeekday}</li>
+                  <li>{COMPANY_INFO.hoursSaturday}</li>
                   <li style={{ marginTop: 8 }}>
                     <button
                       type="button"
@@ -1371,18 +1383,28 @@ export function App() {
           </div>
         </footer>
 
-        {/* Desktop Floating WhatsApp CTA + Mobile Frosted Bottom Action Dock */}
+        {/* Desktop Floating Action + Mobile Bottom Dock */}
         {showFloatingWa && (
           <>
-            <a
-              href={quickWhatsAppUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-whatsapp floating-wa floating-wa-desktop"
-              aria-label="Chat with Portiva Logistics Consult on WhatsApp"
-            >
-              <MessageCircle size={18} aria-hidden="true" /> WhatsApp Accra Desk
-            </a>
+            {isWa ? (
+              <a
+                href={directContactHref}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-whatsapp floating-wa floating-wa-desktop"
+                aria-label="Chat with Portiva Logistics Consult on WhatsApp"
+              >
+                <MessageCircle size={17} aria-hidden="true" /> WhatsApp Accra Desk
+              </a>
+            ) : (
+              <a
+                href="/quote"
+                className="btn btn-primary floating-wa floating-wa-desktop"
+                onClick={(e) => handleLinkClick(e, 'quote', { quoteType: 'freight' })}
+              >
+                Request Itemised Quote <ArrowRight size={15} aria-hidden="true" />
+              </a>
+            )}
 
             <div className="mobile-bottom-dock" role="region" aria-label="Quick mobile actions">
               <a
@@ -1390,15 +1412,23 @@ export function App() {
                 className="dock-btn dock-btn-amber"
                 onClick={(e) => handleLinkClick(e, 'quote', { quoteType: 'freight' })}
               >
-                Quote <ArrowRight size={14} aria-hidden="true" />
+                Request Quote <ArrowRight size={14} aria-hidden="true" />
               </a>
               <a
-                href={quickWhatsAppUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="dock-btn dock-btn-wa"
+                href={directContactHref}
+                target={isWa ? '_blank' : undefined}
+                rel={isWa ? 'noreferrer' : undefined}
+                className={`dock-btn ${isWa ? 'dock-btn-wa' : 'dock-btn-navy'}`}
               >
-                <MessageCircle size={15} aria-hidden="true" /> WhatsApp
+                {isWa ? (
+                  <>
+                    <MessageCircle size={15} aria-hidden="true" /> WhatsApp
+                  </>
+                ) : (
+                  <>
+                    <Mail size={15} aria-hidden="true" /> Email
+                  </>
+                )}
               </a>
               <button
                 type="button"
@@ -1412,7 +1442,6 @@ export function App() {
           </>
         )}
 
-        {/* Printable Company Profile Modal */}
         <CompanyProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
       </div>
     </MotionConfig>
